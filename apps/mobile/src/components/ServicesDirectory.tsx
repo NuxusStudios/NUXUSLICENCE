@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Chip, ChipRow, SearchField, SuggestCard, Widget } from './kit';
-import { Badge, Divider, ErrorState, ListItem, Loading, PressScale, Screen, Txt } from './ui';
+import { Glass, Badge, Divider, ErrorState, ListItem, Loading, PressScale, Screen, Txt } from './ui';
 import { api } from '../lib/api';
 import { money } from '../lib/format';
 import { useI18n } from '../lib/i18n';
-import { CATEGORY_EMOJI, CATEGORY_ICON, serviceHref } from '../lib/icons';
+import { IdCard, Car, UserRound, HeartPulse, Files, Scale } from 'lucide-react-native';
+import { CATEGORY_ICON, serviceHref } from '../lib/icons';
 import type { OrgId, ServiceCategory, ServiceDefinition } from '../lib/shared/platform';
 import { fonts, space, useTheme } from '../lib/theme';
 import { useAsync } from '../lib/useAsync';
@@ -42,7 +43,7 @@ export function ServicesDirectory({ largeTitle }: { largeTitle?: boolean }) {
     courts: tr('Courts', 'Tribunaux'),
   };
 
-  // Sanad category grid: colourful emoji tiles, 3 per row.
+  const icons = { driver: IdCard, vehicle: Car, identity: UserRound, health: HeartPulse, records: Files, courts: Scale };
   const categoryGrid = (
     <View style={{ gap: space.sm }}>
       <View style={{ paddingHorizontal: 2 }}>
@@ -54,18 +55,20 @@ export function ServicesDirectory({ largeTitle }: { largeTitle?: boolean }) {
         <View key={r} style={{ flexDirection: 'row', gap: space.md }}>
           {grp.map((cat) => {
             const on = selected === cat;
+            const Icon = icons[cat];
             return (
               <PressScale
                 key={cat}
                 onPress={() => setSelected(on ? null : cat)}
                 containerStyle={{ flex: 1 }}
                 accessibilityState={{ selected: on }}
-                style={{ backgroundColor: on ? c.primarySoft : c.surfaceAlt, borderRadius: 20, paddingVertical: space.lg, paddingHorizontal: space.sm, alignItems: 'center', gap: 8, borderWidth: on ? 1.5 : 0, borderColor: on ? c.accent : 'transparent' }}
               >
-                <Text style={{ fontSize: 26 }}>{CATEGORY_EMOJI[cat]}</Text>
+                <Glass style={{borderRadius:24,paddingVertical:space.lg,paddingHorizontal:space.sm,alignItems:'center',gap:8,backgroundColor:on?c.primarySoft:undefined}}>
+                <Icon size={23} strokeWidth={1.7} color={on ? c.accent : c.text} />
                 <Text numberOfLines={2} style={{ textAlign: 'center', fontFamily: fonts.semibold, fontSize: 12, lineHeight: 15, color: on ? c.accent : c.text }}>
                   {catShort[cat]}
                 </Text>
+                </Glass>
               </PressScale>
             );
           })}

@@ -3,18 +3,29 @@ import { AppState, Platform } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { api, setAccessToken, setUnauthorizedHandler } from './api';
 import { secureStorage } from './storage';
+import { supabase } from './supabase';
+import { USE_SUPABASE_AUTH } from './config';
 
-const TOKEN_KEY = 'civicpass.accessToken';
-const BIOMETRIC_KEY = 'civicpass.biometricLock';
+const TOKEN_KEY = 'polispass.accessToken';
+const BIOMETRIC_KEY = 'polispass.biometricLock';
 /** Relock after the app has been in the background this long. */
 const RELOCK_AFTER_MS = 60_000;
+
+/** When on, the session comes from Supabase Auth (email code) instead of the API token. */
+const supabaseMode = USE_SUPABASE_AUTH && !!supabase;
 
 type Status = 'loading' | 'signedOut' | 'locked' | 'signedIn';
 
 interface Auth {
   status: Status;
   biometricLock: boolean;
+  /** Password login against the built-in API. Unused in Supabase mode. */
   signIn: (email: string, password: string) => Promise<void>;
+  /** Email one-time-code login (Supabase): request a code, then verify it. */
+  sendEmailCode: (email: string) => Promise<void>;
+  verifyEmailCode: (email: string, code: string) => Promise<void>;
+  /** Whether email-code sign-in is the active method. */
+  emailCodeMode: boolean;
   completeRegistration: (accessToken: string) => Promise<void>;
   signOut: () => Promise<void>;
   unlock: () => Promise<boolean>;
@@ -34,6 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const backgroundedAt = useRef<number | null>(null);
 
   const signOut = useCallback(async () => {
+    if (supabaseMode && supabase) await supabase.auth.signOut().catch(() => undefined);
     setAccessToken(null);
     await secureStorage.remove(TOKEN_KEY);
     setStatus('signedOut');
@@ -41,14 +53,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setUnauthorizedHandler(() => void signOut());
+    let cleanup: (() => void) | undefined;
     (async () => {
       const [token, lock] = await Promise.all([secureStorage.get(TOKEN_KEY), secureStorage.get(BIOMETRIC_KEY)]);
       const lockOn = lock === 'true' && (await biometricsAvailable());
       setBiometricLockState(lockOn);
+
+      if (supabaseMode && supabase) {
+        // Supabase owns the session. onAuthStateChange fires INITIAL_SESSION on
+        // subscribe, so it sets the starting state too.
+        const { data } = supabase.auth.onAuthStateChange((event, session) => {
+          setAccessToken(session?.access_token ?? null);
+          if (!session) return setStatus('signedOut');
+          setStatus(event === 'INITIAL_SESSION' && lockOn ? 'locked' : 'signedIn');
+        });
+        cleanup = () => data.subscription.unsubscribe();
+        return;
+      }
+
+      // Built-in token mode.
       if (!token) return setStatus('signedOut');
       setAccessToken(token);
       setStatus(lockOn ? 'locked' : 'signedIn');
     })();
+    return () => cleanup?.();
   }, [signOut]);
 
   // Relock when returning from background.
@@ -77,8 +105,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [persistSession],
   );
 
+  const sendEmailCode = useCallback(async (email: string) => {
+    if (!supabase) throw new Error('Email sign-in is not configured.');
+    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
+    if (error) throw new Error(error.message);
+  }, []);
+
+  const verifyEmailCode = useCallback(async (email: string, code: string) => {
+    if (!supabase) throw new Error('Email sign-in is not configured.');
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
+    if (error) throw new Error(error.message);
+    // onAuthStateChange flips status to signedIn.
+  }, []);
+
   const unlock = useCallback(async () => {
-    const result = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock CivicPass' });
+    const result = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock Polis Pass' });
     if (result.success) setStatus('signedIn');
     return result.success;
   }, []);
@@ -94,8 +135,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ status, biometricLock, signIn, completeRegistration: persistSession, signOut, unlock, setBiometricLock }),
-    [status, biometricLock, signIn, persistSession, signOut, unlock, setBiometricLock],
+    () => ({
+      status,
+      biometricLock,
+      signIn,
+      sendEmailCode,
+      verifyEmailCode,
+      emailCodeMode: supabaseMode,
+      completeRegistration: persistSession,
+      signOut,
+      unlock,
+      setBiometricLock,
+    }),
+    [status, biometricLock, signIn, sendEmailCode, verifyEmailCode, persistSession, signOut, unlock, setBiometricLock],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

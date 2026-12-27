@@ -1,0 +1,31 @@
+# Supabase project configuration (used by the Supabase CLI for local dev and by
+# the GitHub integration to deploy migrations under supabase/migrations/).
+# project_id is a local label; the hosted project is linked in the Supabase
+# dashboard (Integrations → GitHub). Regenerate a full config with `supabase init`
+# locally if you need every section.
+project_id = "polis-pass"
+
+[api]
+enabled = true
+schemas = ["public"]
+extra_search_path = ["public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+# Supabase Auth owns resident login (email/phone OTP, MFA). The app stores no
+# password hashes of its own.
+enabled = true
+site_url = "https://polispass.com"
+additional_redirect_urls = ["polispass://"]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+enable_confirmations = true
+
+[studio]
+enabled = true

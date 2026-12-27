@@ -1,3 +1,4 @@
+import { GlassProvider } from '../components/ui/adjustable-glass-dashboard';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -41,7 +42,7 @@ function RootNavigator() {
       }}
     >
       <Stack.Protected guard={status === 'signedIn'}>
-        {/* The title is what the back button announces to screen readers ("CivicPass, back"). */}
+        {/* The title is what the back button announces to screen readers ("Polis Pass, back"). */}
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: APP_NAME }} />
         <Stack.Screen name="credential/[id]" options={{ title: '' }} />
         <Stack.Screen name="vehicle/[id]" options={{ title: '' }} />
@@ -63,6 +64,7 @@ function RootNavigator() {
         <Stack.Screen name="plates" options={{ title: tr('Personalized plates', 'Plaques personnalisées') }} />
         <Stack.Screen name="favourites" options={{ title: tr('Favourites', 'Favoris') }} />
         <Stack.Screen name="cards" options={{ title: tr('Saved cards', 'Cartes enregistrées') }} />
+        <Stack.Screen name="appearance" options={{ title: tr('Glass appearance', 'Apparence du verre') }} />
         <Stack.Screen name="notifications" options={{ title: tr('Notifications', 'Notifications') }} />
         <Stack.Screen name="security/password" options={{ title: tr('Change password', 'Changer le mot de passe') }} />
         <Stack.Screen name="security/pin" options={{ title: tr('Digital ID PIN', 'NIP d’identité numérique') }} />
@@ -97,12 +99,12 @@ export default function RootLayout() {
   });
   return (
     <SafeAreaProvider>
-      <I18nProvider>
+      <GlassProvider><I18nProvider>
         <AuthProvider>
           {/* If fonts fail to load the app still runs on system fonts. */}
           {loaded || error ? <Shell /> : <Loading />}
         </AuthProvider>
-      </I18nProvider>
+      </I18nProvider></GlassProvider>
     </SafeAreaProvider>
   );
 }

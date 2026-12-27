@@ -117,7 +117,7 @@ function SecurityPrint({ type, id }: { type: Credential['type']; id: string }) {
 function HoloSeal({ id, size = 44 }: { id: string; size?: number }) {
   const g = `holo_${id}`;
   return (
-    <Svg width={size} height={size} viewBox="0 0 44 44" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Svg width={size} height={size} viewBox="0 0 44 44" {...(Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const })}>
       <Defs>
         <LinearGradient id={g} x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor="#B9F3FF" />

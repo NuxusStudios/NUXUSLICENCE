@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { date, money } from '../lib/format';
 import { useI18n } from '../lib/i18n';
-import { space, useTheme } from '../lib/theme';
+import { fonts, space, useTheme } from '../lib/theme';
 import type { Fine, FineSource, FineStatus } from '../lib/types';
 import { Badge, IconTile, PressScale, Txt, type IconName } from './ui';
 
@@ -42,16 +42,16 @@ export function FineRow({ fine }: { fine: Fine }) {
     >
       <IconTile icon={FINE_ICON[fine.source]} tone={fine.status === 'overdue' ? 'danger' : open ? 'warning' : fine.status === 'paid' ? 'success' : undefined} />
       <View style={{ flex: 1, gap: 2 }}>
-        <Txt v="strong" numberOfLines={1}>
+        <Txt v="strong">
           {t(fine.source)}
         </Txt>
-        <Txt v="caption" muted numberOfLines={1}>
+        <Txt v="caption" muted>
           {fine.plate ? `${fine.plate} · ` : ''}
           {open ? `${t('due')} ${date(fine.dueDate, lang)}` : date(fine.occurredAt, lang)}
         </Txt>
       </View>
       <View style={{ alignItems: 'flex-end', gap: 5 }}>
-        <Txt v="strong" style={{ fontVariant: ['tabular-nums'] }} color={fine.status === 'overdue' ? c.danger : c.text}>
+        <Txt v="strong" style={{ fontFamily: fonts.monoBold, fontVariant: ['tabular-nums'] }} color={fine.status === 'overdue' ? c.danger : c.text}>
           {money(fine.total, lang)}
         </Txt>
         <Badge label={fine.status === 'overdue' ? t('overdue') : t(fine.status)} tone={fineTone(fine.status)} />

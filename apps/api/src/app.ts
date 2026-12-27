@@ -17,6 +17,7 @@ import {
   verifyAccessToken,
   verifyPassword,
   verifyPresentation,
+  verifySupabaseToken,
 } from './crypto.js';
 import { effectiveStatus, ingestCameraEvent } from './fines.js';
 import { getLicenceStatusProvider, DemoLicenceStatusProvider } from './licence-status.js';
@@ -167,15 +168,53 @@ export async function buildApp(opts: AppOptions = {}) {
   async function requireAccount(req: FastifyRequest) {
     const header = req.headers.authorization;
     if (!header?.startsWith('Bearer ')) throw new HttpError(401, 'unauthenticated', 'Missing bearer token');
-    let accountId: string;
+    const token = header.slice(7);
+
+    // Accept the API's own session token first; otherwise, when Supabase Auth is
+    // configured, accept a Supabase-issued token (resident signed in with an
+    // email code) verified against the project JWKS.
+    let account: Account | undefined;
     try {
-      accountId = await verifyAccessToken(header.slice(7));
+      account = store.accounts.get(await verifyAccessToken(token));
     } catch {
-      throw new HttpError(401, 'unauthenticated', 'Invalid or expired token');
+      if (!config.supabase.enabled) throw new HttpError(401, 'unauthenticated', 'Invalid or expired token');
+      let user;
+      try {
+        user = await verifySupabaseToken(token);
+      } catch {
+        throw new HttpError(401, 'unauthenticated', 'Invalid or expired token');
+      }
+      account = resolveSupabaseAccount(user.userId, user.email);
     }
-    const account = store.accounts.get(accountId);
     if (!account) throw new HttpError(401, 'unauthenticated', 'Account no longer exists');
     req.account = account;
+  }
+
+  /**
+   * Map a Supabase user to an app account (accounts created for Supabase users
+   * are keyed by the Supabase user id). In demo builds, auto-provision one bound
+   * to the seeded demo person so the end-to-end flow works without the full
+   * registration/identity-proofing step; in production an unregistered Supabase
+   * user has no documents until identity proofing links them to a person.
+   */
+  function resolveSupabaseAccount(userId: string, email?: string): Account | undefined {
+    const existing = store.accounts.get(userId);
+    if (existing) return existing;
+    if (!config.seedDemoData) throw new HttpError(403, 'registration_required', 'Finish setting up your account to continue.');
+    const demoPerson = [...store.people.values()][0];
+    if (!demoPerson) throw new HttpError(403, 'registration_required', 'Finish setting up your account to continue.');
+    const account: Account = {
+      id: userId,
+      personId: demoPerson.id,
+      email: email ?? 'resident@polispass.com',
+      passwordHash: '',
+      language: 'en',
+      createdAt: new Date().toISOString(),
+      identityAssurance: 'IAL2',
+      pushTokens: [],
+    };
+    store.accounts.set(userId, account);
+    return account;
   }
 
   function requireIntegrationKey(req: FastifyRequest) {

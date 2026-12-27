@@ -1,35 +1,25 @@
 import { Platform, useColorScheme, type TextStyle } from 'react-native';
 import type { CredentialType } from './types';
 
-// Design system: "security print". Quiet, cool neutrals and one deep ink
-// navy carry the app; the boldness is reserved for the documents themselves,
-// which are rendered like security-printed cards (guilloché, holo foil).
-// Swap these tokens for the issuing government's design system once the app
-// is commissioned. No screen hard-codes colours.
-
-// Design system: "liquid glass" (Ron Design Lab style). Frosted translucent
-// panels float over a deep, softly-lit canvas with ambient colour glows;
-// accents are vibrant gradients. Surfaces get their material from the Glass
-// component, so these tokens carry the canvas, text, rims and gradient stops.
-
+// Glass surfaces, one primary accent and a secondary series colour.
 const light = {
-  // Soft tinted canvas so frosted white panels read as glass (not invisible).
-  bg: '#E7ECF8',
+  bg: '#F3F4F5',
   surface: '#FFFFFF',
-  surfaceAlt: '#EEF2FC',
+  control: 'rgba(255,255,255,0.55)',
+  surfaceAlt: '#F0F1F3',
   text: '#0C1020',
-  textMuted: '#55607A',
-  textFaint: '#8A93AC',
-  border: 'rgba(255,255,255,0.65)',
-  primary: '#3B63F6',
+  textMuted: '#37423D',
+  textFaint: '#454E48',
+  border: 'rgba(41,59,48,0.18)',
+  primary: '#345D21',
   primaryText: '#FFFFFF',
-  primarySoft: 'rgba(59,99,246,0.12)',
-  accent: '#3B63F6',
+  primarySoft: '#E5F4DA',
+  accent: '#345D21',
   /** Secondary accent (violet), for gradients and alt highlights. */
-  lilac: '#8B5CF6',
-  danger: '#C2321F',
+  lilac: '#8055BD',
+  danger: '#A4281A',
   dangerBg: 'rgba(194,50,31,0.10)',
-  warning: '#9C5A00',
+  warning: '#774400',
   warningBg: 'rgba(156,90,0,0.12)',
   success: '#12795A',
   successBg: 'rgba(18,121,90,0.12)',
@@ -38,42 +28,26 @@ const light = {
   watermark: 'rgba(255, 120, 108, 0.75)',
   shadow: '0px 8px 24px rgba(20,30,60,0.10)',
   shadowStrong: '0px 20px 48px rgba(20,30,60,0.18)',
-  hairline: 'rgba(255,255,255,0.6)',
+  hairline: 'rgba(41,59,48,0.18)',
   tabBar: 'transparent',
-  /** Frosted-panel wash + bright rim used by the Glass material. */
-  glass: 'rgba(255,255,255,0.44)',
-  glassRim: 'rgba(255,255,255,0.95)',
-  /** Specular sheen painted across each glass panel. */
-  glassSheen: 'rgba(255,255,255,0.45)',
-  /** Ambient colour glows painted behind the glass. */
-  glow1: 'rgba(91,141,239,0.55)',
-  glow2: 'rgba(168,85,247,0.48)',
-  glow3: 'rgba(45,212,191,0.40)',
-  /** Base canvas gradient (top -> bottom) under the glows. */
-  canvasTop: '#EDF1FC',
-  canvasBottom: '#E3E9F6',
-  /** Accent gradient stops. */
-  gradFrom: '#3B7BF6',
-  gradTo: '#8B5CF6',
+  gradFrom: '#345D21',
+  gradTo: '#345D21',
 };
 
-// Dark mode is monochrome — black canvas, dark frosted glass, white/silver
-// accents and a bright silver gradient for the hero/CTA. No colour hue except
-// the functional status colours (danger / warning / success), which stay so
-// state is still legible.
 const dark: typeof light = {
-  bg: '#08090C',
-  surface: '#121318',
-  surfaceAlt: '#16181F',
+  bg: '#09090B',
+  surface: '#171719',
+  control: 'rgba(20,25,23,0.52)',
+  surfaceAlt: '#242427',
   text: '#F3F4F8',
-  textMuted: '#A8ACB8',
-  textFaint: '#70747F',
+  textMuted: '#E0DED6',
+  textFaint: '#C9CDC7',
   border: 'rgba(255,255,255,0.12)',
-  primary: '#ECEEF3',
-  primaryText: '#0A0A0C',
+  primary: '#BEF264',
+  primaryText: '#192707',
   primarySoft: 'rgba(255,255,255,0.12)',
-  accent: '#F2F3F7',
-  lilac: '#C7CBD6',
+  accent: '#BEF264',
+  lilac: '#BC9DF6',
   danger: '#FF8F80',
   dangerBg: 'rgba(255,143,128,0.14)',
   warning: '#F5B655',
@@ -87,16 +61,8 @@ const dark: typeof light = {
   shadowStrong: '0px 24px 60px rgba(0,0,0,0.6)',
   hairline: 'rgba(255,255,255,0.12)',
   tabBar: 'transparent',
-  glass: 'rgba(38,40,48,0.44)',
-  glassRim: 'rgba(255,255,255,0.28)',
-  glassSheen: 'rgba(255,255,255,0.10)',
-  glow1: 'rgba(255,255,255,0.18)',
-  glow2: 'rgba(255,255,255,0.13)',
-  glow3: 'rgba(255,255,255,0.10)',
-  canvasTop: '#14161F',
-  canvasBottom: '#05060A',
-  gradFrom: '#EDEFF4',
-  gradTo: '#C7CBD6',
+  gradFrom: '#BEF264',
+  gradTo: '#BEF264',
 };
 
 export type Theme = typeof light;
@@ -131,7 +97,7 @@ export function useIsDark(): boolean {
 }
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
-export const radius = { sm: 10, md: 14, lg: 20, xl: 28 };
+export const radius = { sm: 10, md: 14, lg: 26, xl: 26 };
 
 /** Loaded in the root layout via expo-font. */
 export const fonts = {
@@ -147,17 +113,17 @@ export const fonts = {
 // Type scale. Custom faces carry their own weight, so no fontWeight here
 // (Android ignores fontWeight on custom families anyway).
 export const type = {
-  display: { fontFamily: fonts.extrabold, fontSize: 34, lineHeight: 40, letterSpacing: -0.9 },
+  display: { fontFamily: fonts.semibold, fontSize: 34, lineHeight: 40, letterSpacing: -0.9 },
   title: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 32, letterSpacing: -0.6 },
   headline: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2 },
   /** Bold black section heading (Sanad "Favorite Cards", "Quick Access"). */
-  section: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 24, letterSpacing: -0.4 },
+  section: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 24, letterSpacing: -0.4 },
   body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23 },
   callout: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 21 },
   strong: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 21 },
   caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
   label: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, letterSpacing: 1, textTransform: 'uppercase' },
-  amount: { fontFamily: fonts.extrabold, fontSize: 40, lineHeight: 46, letterSpacing: -1.2, fontVariant: ['tabular-nums'] },
+  amount: { fontFamily: fonts.monoBold, fontSize: 40, lineHeight: 46, letterSpacing: -1.2, fontVariant: ['tabular-nums'] },
   mono: { fontFamily: fonts.mono, fontSize: 15, lineHeight: 20, letterSpacing: 0.6 },
 } satisfies Record<string, TextStyle>;
 
