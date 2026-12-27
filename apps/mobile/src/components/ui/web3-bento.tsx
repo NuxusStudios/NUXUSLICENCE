@@ -1,4 +1,4 @@
-// CivicPass adaptation of Web3Bento by @romanvasnev (21st.dev).
+// Polis Pass adaptation of Web3Bento by @romanvasnev (21st.dev).
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Platform, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';

@@ -6,8 +6,8 @@ import { secureStorage } from './storage';
 import { supabase } from './supabase';
 import { USE_SUPABASE_AUTH } from './config';
 
-const TOKEN_KEY = 'civicpass.accessToken';
-const BIOMETRIC_KEY = 'civicpass.biometricLock';
+const TOKEN_KEY = 'polispass.accessToken';
+const BIOMETRIC_KEY = 'polispass.biometricLock';
 /** Relock after the app has been in the background this long. */
 const RELOCK_AFTER_MS = 60_000;
 
@@ -119,7 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const unlock = useCallback(async () => {
-    const result = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock CivicPass' });
+    const result = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock Polis Pass' });
     if (result.success) setStatus('signedIn');
     return result.success;
   }, []);

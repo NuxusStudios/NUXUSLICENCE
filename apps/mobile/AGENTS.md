@@ -1,5 +1,13 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Design system (read before any UI work)
+
+The app's canonical design system is **Web3Bento + adjustable Liquid Glass**, documented in [`docs/BENTO-UI.md`](../../docs/BENTO-UI.md). Preserve and build on it — do not reintroduce ad-hoc styling or an earlier look.
+
+- Design tokens (colours, spacing, radii, type) live in `src/lib/theme.ts`. Use them; do not hard-code values.
+- The glass material and its provider/canvas/`useGlass()` hook are in `src/components/ui/adjustable-glass-dashboard.tsx`; the bento layout and charts in `src/components/ui/web3-bento.tsx`; shared controls in `src/components/ui.tsx` and `src/components/kit.tsx` (`BentoTile`, `BentoRow`).
+- New screens compose `BentoTile`/`Glass` on a `Screen`/`GlassCanvas`, respect reduced-transparency/reduced-motion fallbacks, and keep the SPECIMEN watermark on credential faces while the app is a prototype.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:

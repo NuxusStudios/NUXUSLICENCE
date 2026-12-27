@@ -1,4 +1,4 @@
-# CivicPass bento UI
+# Polis Pass bento UI
 
 The Expo app adapts [Web3Bento by Roman Vasnev](https://21st.dev/@romanvasnev/components/web3-bento) to React Native and TypeScript. The Expo web build uses the same source as iOS and Android. The separate marketing pages in apps/web are static HTML.
 

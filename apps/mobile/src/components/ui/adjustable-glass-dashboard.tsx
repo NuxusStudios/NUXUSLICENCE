@@ -19,7 +19,7 @@ export function normalize(input: Partial<GlassSettings>) {
   if (input.tint && /^#[\da-f]{6}$/i.test(input.tint)) output.tint = input.tint;
   return output;
 }
-const key = 'civic.glass.v1';
+const key = 'polispass.glass.v1';
 const Material = createContext({ settings: defaults, reduced: false, update: (_patch: Partial<GlassSettings>) => {} });
 const Target = createContext<RefObject<View | null> | undefined>(undefined);
 export const useGlass = () => useContext(Material);
