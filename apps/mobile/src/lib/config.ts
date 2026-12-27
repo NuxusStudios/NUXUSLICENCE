@@ -25,3 +25,15 @@ export const QR_REFRESH_SECONDS = 60;
  * preview, store review builds and sales demos.
  */
 export const DEMO_MODE = process.env.EXPO_PUBLIC_DEMO_MODE === 'true';
+
+/** Supabase project (public values; the anon key is safe to ship in the app). */
+export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
+export const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
+
+/**
+ * When true, residents sign in with a one-time code sent to their email via
+ * Supabase Auth, instead of the app's built-in password login. Requires the
+ * Supabase URL + anon key above. Off by default so existing flows are untouched.
+ */
+export const USE_SUPABASE_AUTH =
+  process.env.EXPO_PUBLIC_SUPABASE_AUTH === 'true' && !!SUPABASE_URL && !!SUPABASE_ANON_KEY;
