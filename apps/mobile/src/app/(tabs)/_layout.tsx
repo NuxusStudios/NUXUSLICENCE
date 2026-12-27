@@ -21,7 +21,7 @@ export default function TabsLayout() {
   // The Account tab reads as a profile chip (Sanad shows the user's photo here).
   const accountIcon = ({ focused }: { focused: boolean }) => (
     <View style={[styles.avatar, { backgroundColor: focused ? c.accent : c.surfaceAlt, borderColor: focused ? c.accent : c.border }]}>
-      <Ionicons name="person" color={focused ? '#FFFFFF' : c.textMuted} size={15} />
+      <Ionicons name="person" color={focused ? c.primaryText : c.textMuted} size={15} />
     </View>
   );
   return (
@@ -32,7 +32,6 @@ export default function TabsLayout() {
         tabBarActiveTintColor: c.accent,
         tabBarInactiveTintColor: c.textFaint,
         tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 0.1 },
-        // Floating liquid-glass tab bar: content scrolls under it.
         tabBarStyle: { position: 'absolute', backgroundColor: 'transparent', borderTopWidth: 0, elevation: 0, height: 66, paddingTop: 6, paddingBottom: 8 },
         tabBarBackground: () => <TabBarBackground />,
       }}

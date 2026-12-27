@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Badge, Button, Card, Glass, IconTile, Notice, PressScale, Txt, type IconName } from './ui';
 import { DEMO_MODE } from '../lib/config';
@@ -38,11 +37,11 @@ export function Widget({
   flush?: boolean;
 }) {
   const c = useTheme();
-  return (
-    <View style={{ gap: space.sm }}>
+  const content = (
+    <>
       <View style={styles.widgetHead}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Txt v="section" accessibilityRole="header">
+          <Txt v="caption" muted accessibilityRole="header">
             {title}
           </Txt>
           {subtitle ? (
@@ -59,9 +58,10 @@ export function Widget({
           </Pressable>
         ) : null}
       </View>
-      {flush ? children : <Glass style={styles.widgetBox}>{children}</Glass>}
-    </View>
+      {children}
+    </>
   );
+  return flush ? <View style={{ gap: space.sm }}>{content}</View> : <Glass style={styles.bento}>{content}</Glass>;
 }
 
 /**
@@ -108,14 +108,8 @@ export function BentoTile({
       {children}
     </>
   );
-  // Accent tiles are a vibrant gradient; the rest are frosted glass.
-  const shell = accent ? (
-    <LinearGradient colors={[c.gradFrom, c.gradTo]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={tileStyle}>
-      {body}
-    </LinearGradient>
-  ) : (
-    <Glass style={tileStyle}>{body}</Glass>
-  );
+
+  const shell = <Glass variant={accent ? 'accent' : 'normal'} style={tileStyle}>{body}</Glass>;
   if (onPress) {
     return (
       <PressScale onPress={onPress} scaleTo={0.99}>
@@ -169,7 +163,7 @@ export function QuickTile({ icon, label, onPress, badge, highlight }: { icon: Ic
   const c = useTheme();
   const body = (
     <>
-      <View style={[styles.quickIcon, { backgroundColor: highlight ? hexA(c.primaryText, 0.16) : c.surface }]}>
+      <View style={[styles.quickIcon, { backgroundColor: highlight ? hexA(c.primaryText, 0.16) : c.surfaceAlt }]}>
         <Ionicons name={icon} size={22} color={highlight ? c.primaryText : c.accent} />
         {badge ? (
           <View style={[styles.tileBadge, { backgroundColor: c.danger, borderColor: highlight ? 'transparent' : c.surfaceAlt }]}>
@@ -184,13 +178,7 @@ export function QuickTile({ icon, label, onPress, badge, highlight }: { icon: Ic
   );
   return (
     <PressScale onPress={onPress} containerStyle={{ flex: 1 }} accessibilityLabel={badge ? `${label}, ${badge}` : label}>
-      {highlight ? (
-        <LinearGradient colors={[c.gradFrom, c.gradTo]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.quickTile}>
-          {body}
-        </LinearGradient>
-      ) : (
-        <Glass style={styles.quickTile}>{body}</Glass>
-      )}
+      <Glass variant={highlight ? 'accent' : 'normal'} style={styles.quickTile}>{body}</Glass>
     </PressScale>
   );
 }
@@ -216,8 +204,7 @@ const DOC_ICON: Record<CredentialType, IconName> = {
 export function DocumentTile({ credential, onPress }: { credential: Credential; onPress: () => void }) {
   const c = useTheme();
   const { t, tr, lang } = useI18n();
-  // Dark mode is monochrome: document tiles tint in silver, not per-type colour.
-  const ink = useIsDark() ? '#CDD2DE' : DOC_INK[credential.type];
+  const ink = useIsDark() ? (credential.type === 'health_card' ? c.lilac : c.accent) : DOC_INK[credential.type];
   const bad = credential.status !== 'valid';
   const statusText = bad
     ? { expired: tr('Expired', 'Expiré'), suspended: tr('Suspended', 'Suspendu'), revoked: tr('Revoked', 'Révoqué') }[credential.status as 'expired' | 'suspended' | 'revoked']
@@ -225,8 +212,6 @@ export function DocumentTile({ credential, onPress }: { credential: Credential; 
   return (
     <PressScale onPress={onPress} containerStyle={{ flex: 1 }} accessibilityLabel={t(credential.type)}>
       <Glass style={styles.docTile}>
-        {/* A faint colour wash tints the frosted panel per document type. */}
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: hexA(ink, 0.16) }]} pointerEvents="none" />
         <View style={[styles.docIcon, { backgroundColor: hexA(ink, 0.28) }]}>
           <Ionicons name={DOC_ICON[credential.type]} size={19} color={ink} />
         </View>
@@ -258,10 +243,10 @@ export function Chip({ label, on, onPress, icon }: { label: string; on?: boolean
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!on }}
-      style={[styles.chip, { borderColor: on ? c.accent : c.border, backgroundColor: 'transparent' }]}
+      style={[styles.chip, { borderColor: on ? c.text : c.border, backgroundColor: on ? c.text : c.control }]}
     >
-      {icon ? <Ionicons name={icon} size={15} color={on ? c.accent : c.textMuted} /> : null}
-      <Text style={{ color: on ? c.accent : c.textMuted, fontFamily: on ? fonts.semibold : fonts.medium, fontSize: 14 }}>{label}</Text>
+      {icon ? <Ionicons name={icon} size={15} color={on ? c.bg : c.textMuted} /> : null}
+      <Text style={{ color: on ? c.bg : c.textMuted, fontFamily: fonts.mono, fontSize: 12 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -684,16 +669,15 @@ export function HeaderLink({ icon, label, to }: { icon: IconName; label: string;
 }
 
 const styles = StyleSheet.create({
-  bento: { borderRadius: 22, padding: space.lg, gap: space.md, overflow: 'hidden' },
-  bentoHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  bentoTitle: { fontFamily: fonts.medium, fontSize: 13, letterSpacing: 0 },
+  bento: { borderRadius: 26, padding: 20, gap: space.md, overflow: 'hidden' },
+  bentoHead: { flexWrap: "wrap", flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  bentoTitle: { flexShrink: 1, fontFamily: fonts.medium, fontSize: 13, letterSpacing: 0 },
   bentoRow: { flexDirection: 'row', gap: space.md },
   widgetHead: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.xs, marginTop: space.sm },
-  widgetBox: { borderRadius: 22, paddingHorizontal: space.lg, paddingVertical: space.xs, overflow: 'hidden' },
   tile: { alignItems: 'center', gap: 6, paddingHorizontal: 2, paddingVertical: space.xs },
-  quickTile: { borderRadius: 20, padding: space.md, paddingVertical: space.lg, gap: space.md, minHeight: 108, justifyContent: 'space-between', overflow: 'hidden' },
+  quickTile: { borderRadius: 16, padding: space.md, paddingVertical: space.lg, gap: space.md, minHeight: 110, justifyContent: 'space-between', overflow: 'hidden' },
   quickIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  docTile: { borderRadius: 20, padding: space.lg, gap: space.sm, minHeight: 138, justifyContent: 'space-between', overflow: 'hidden' },
+  docTile: { borderRadius: 26, padding: space.lg, gap: space.sm, minHeight: 138, justifyContent: 'space-between', overflow: 'hidden' },
   docIcon: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   tileBadge: { position: 'absolute', top: -4, right: -6, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: 2 },
   tileBadgeText: { color: '#fff', fontSize: 10, fontFamily: fonts.bold },

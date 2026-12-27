@@ -138,6 +138,8 @@ export default function Account() {
       </Widget>
 
       <Widget title={tr('Preferences', 'Préférences')}>
+        <ListItem icon="options-outline" title={tr('Glass appearance', 'Apparence du verre')} onPress={go('/appearance')} />
+        <Divider inset={52} />
         <ListItem icon="notifications" title={tr('Notifications', 'Notifications')} onPress={go('/notifications')} />
         <Divider inset={52} />
         <ListItem icon="star" title={tr('Favourite cards', 'Cartes favorites')} onPress={go('/favourites?kind=cards')} />
