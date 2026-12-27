@@ -17,9 +17,17 @@ async function main() {
   if (config.identity.provider === 'vendor') setIdentityProvider(vendorIdentityProvider);
 
   const store = new Store();
-  if (config.seedDemoData) await seed(store);
+  let dbCounts: Awaited<ReturnType<typeof import('./pg.js').loadFromPostgres>> | undefined;
+  if (config.databaseUrl) {
+    // Hydrate core entities from Supabase Postgres instead of the demo seed.
+    const { loadFromPostgres } = await import('./pg.js');
+    dbCounts = await loadFromPostgres(store, config.databaseUrl);
+  } else if (config.seedDemoData) {
+    await seed(store);
+  }
 
   const app = await buildApp({ store, logger: true });
+  if (dbCounts) app.log.info(`Loaded from Postgres: ${JSON.stringify(dbCounts)}`);
   // Durable snapshot persistence (restores over the seed when a snapshot exists).
   if (config.dataDir) await attachPersistence(app, store, config.dataDir);
   await app.listen({ port: config.port, host: config.host });

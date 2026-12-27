@@ -137,6 +137,13 @@ export const config = {
   dataDir: process.env.DATA_DIR,
 
   /**
+   * Postgres (Supabase) connection string. When set, the API hydrates its core
+   * entities from the database on boot instead of the demo seed. Use the
+   * session pooler URL (IPv4) for a long-running server.
+   */
+  databaseUrl: process.env.DATABASE_URL,
+
+  /**
    * Supabase Auth. When SUPABASE_JWKS_URL is set the API also accepts access
    * tokens issued by Supabase (residents who sign in with an email code),
    * verified against the project's published JWKS. The API's own password
