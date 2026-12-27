@@ -135,4 +135,16 @@ export const config = {
 
   /** Durable persistence. When DATA_DIR is set the store snapshots to disk and restores on boot. */
   dataDir: process.env.DATA_DIR,
+
+  /**
+   * Supabase Auth. When SUPABASE_JWKS_URL is set the API also accepts access
+   * tokens issued by Supabase (residents who sign in with an email code),
+   * verified against the project's published JWKS. The API's own password
+   * tokens keep working alongside.
+   */
+  supabase: {
+    enabled: !!process.env.SUPABASE_JWKS_URL,
+    url: process.env.SUPABASE_URL,
+    jwksUrl: process.env.SUPABASE_JWKS_URL,
+  },
 };

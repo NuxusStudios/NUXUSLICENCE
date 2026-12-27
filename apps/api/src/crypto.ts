@@ -8,6 +8,7 @@ import {
   importPKCS8,
   importSPKI,
   createLocalJWKSet,
+  createRemoteJWKSet,
   type JWK,
   type JWTPayload,
   type CryptoKey,
@@ -79,6 +80,31 @@ export async function verifyAccessToken(token: string): Promise<string> {
   });
   if (!payload.sub) throw new Error('missing subject');
   return payload.sub;
+}
+
+// ---------------------------------------------------------------------------
+// Supabase Auth tokens — residents who sign in with an email code get a token
+// issued by Supabase, signed with the project's rotating keys and published at
+// SUPABASE_JWKS_URL. We verify against that remote JWKS (cached by jose).
+// ---------------------------------------------------------------------------
+
+export interface SupabaseUser {
+  /** Supabase auth user id (the token subject). */
+  userId: string;
+  email?: string;
+}
+
+let supabaseJwks: ReturnType<typeof createRemoteJWKSet> | undefined;
+
+export async function verifySupabaseToken(token: string): Promise<SupabaseUser> {
+  if (!config.supabase.jwksUrl) throw new Error('Supabase auth is not configured');
+  supabaseJwks ??= createRemoteJWKSet(new URL(config.supabase.jwksUrl));
+  const { payload } = await jwtVerify(token, supabaseJwks, {
+    issuer: config.supabase.url ? `${config.supabase.url}/auth/v1` : undefined,
+    audience: 'authenticated',
+  });
+  if (!payload.sub) throw new Error('missing subject');
+  return { userId: payload.sub, email: typeof payload.email === 'string' ? payload.email : undefined };
 }
 
 // ---------------------------------------------------------------------------
