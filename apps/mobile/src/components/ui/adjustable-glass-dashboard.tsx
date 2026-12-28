@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useIsDark, useTheme } from '../../lib/theme';
 import { secureStorage } from '../../lib/storage';
 
-export const defaults = { blur: 22, opacity: 0.3, saturation: 1.2, edge: 0.6, tint: '#eadbc7' };
+export const defaults = { blur: 22, opacity: 0.3, saturation: 1.2, edge: 0.6, tint: '#84bfff' };
 export type GlassSettings = typeof defaults;
 export const limits = { blur: [0, 40, 1], opacity: [0.08, 0.9, 0.01], saturation: [0.5, 2, 0.05], edge: [0, 1, 0.05] } as const;
 export function normalize(input: Partial<GlassSettings>) {
@@ -82,12 +82,12 @@ export function GlassCanvas({ children }: { children: ReactNode }) {
             <View style={[StyleSheet.absoluteFill, Platform.OS === 'android' && { filter: [{ saturate: settings.saturation }] }]}>
               <Image
                 accessible={false}
-                source={require('../../../assets/glass-room.jpg')}
+                source={require('../../../assets/glass-blue.jpg')}
                 resizeMode="cover"
                 style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
               />
             </View>
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: dark ? 'rgba(9,15,13,.69)' : 'rgba(247,244,235,.73)' }]} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: dark ? 'rgba(7,12,23,.72)' : 'rgba(243,247,253,.34)' }]} />
           </BlurTargetView>
         )}
         {children}
@@ -108,7 +108,7 @@ export function Glass({ children, style, variant = 'normal' }: Props) {
   const accent = variant === 'accent';
   const dock = variant === 'dock';
   const solid = reduced || (Platform.OS === 'android' && (Number(Platform.Version) < 31 || !target));
-  const color = accent ? c.primary : variant === 'smoke' ? '#171719' : c.surface;
+  const color = accent ? c.primary : variant === 'smoke' ? '#0F1C36' : c.surface;
   const alpha = solid ? 1 : accent ? 0.82 + opacity * 0.18 : dock || variant === 'smoke' ? 0.68 + opacity * 0.32 : opacity;
   const filter = `blur(${blur}px) saturate(${saturation})`;
   const web = Platform.OS === 'web' && !solid ? ({ backdropFilter: filter, WebkitBackdropFilter: filter } as ViewStyle) : {};
@@ -122,7 +122,7 @@ export function Glass({ children, style, variant = 'normal' }: Props) {
           borderWidth: 1,
           borderColor: solid ? c.border : `rgba(255,255,255,${edge * (dark ? 0.32 : 0.76)})`,
           borderTopColor: solid ? c.border : `rgba(255,255,255,${edge * (dark ? 0.69 : 1)})`,
-          boxShadow: solid ? 'none' : '0px 12px 34px -17px rgba(18,25,21,0.32)',
+          boxShadow: solid ? 'none' : '0px 12px 34px -17px rgba(16,28,54,0.32)',
         },
       ]}
     >

@@ -94,7 +94,7 @@ export function CardsTile({ cards }: { cards: Credential[] }) {
               const inset = (stack.length - i - 1) * 7;
               const colors: [string, string] =
                 card.type === 'driver_licence'
-                  ? ['#D4FB83', '#67D8AD']
+                  ? ['#A9D4FF', '#5E97F2']
                   : card.type === 'health_card'
                     ? ['#E1C4FF', '#A599EF']
                     : ['#FFD299', '#F48F78'];
@@ -113,13 +113,13 @@ export function CardsTile({ cards }: { cards: Credential[] }) {
                       style={{ borderRadius: 13, padding: 13, height: 90, gap: 14 }}
                     >
                       <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-                        <IdCard size={19} color="#182220" />
-                        <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.semibold, fontSize: 13, color: '#182220' }}>
+                        <IdCard size={19} color="#121B2D" />
+                        <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.semibold, fontSize: 13, color: '#121B2D' }}>
                           {t(card.type)}
                         </Text>
-                        <Text style={{ fontFamily: fonts.mono, fontSize: 12, color: '#182220' }}>•• {card.documentNumber.slice(-4)}</Text>
+                        <Text style={{ fontFamily: fonts.mono, fontSize: 12, color: '#121B2D' }}>•• {card.documentNumber.slice(-4)}</Text>
                       </View>
-                      <Text style={{ fontFamily: fonts.mono, fontSize: 11, color: '#253831' }}>SPECIMEN · PROTOTYPE</Text>
+                      <Text style={{ fontFamily: fonts.mono, fontSize: 11, color: '#1B2942' }}>SPECIMEN · PROTOTYPE</Text>
                     </Film>
                   </Pressable>
                 </StackLayer>

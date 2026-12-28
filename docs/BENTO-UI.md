@@ -17,9 +17,9 @@ The supplied HTML component uses browser elements and Tailwind utilities. To run
 
 ## Adjustable glass
 
-The shared material in `apps/mobile/src/components/ui/adjustable-glass-dashboard.tsx` adapts [Adjustable Glass Dashboard by Automate Flows](https://21st.dev/@automateflows/components/adjustable-glass-dashboard). The bundled [room photo](https://cdn.21st.dev/assets/mirror/4a/4a0ed73b8ab76bd427aa70ab124329127f3df27cc7f31223a832ed7d28b3dda4.jpg) sits behind the screen. Document faces and QR codes keep their original backgrounds.
+The shared material in `apps/mobile/src/components/ui/adjustable-glass-dashboard.tsx` adapts [Adjustable Glass Dashboard by Automate Flows](https://21st.dev/@automateflows/components/adjustable-glass-dashboard). The primary colour is blue. An abstract blue background generated with Higgsfield (`assets/glass-blue.jpg`) sits behind the screen. Document faces and QR codes keep their original backgrounds.
 
-Open the sliders icon on Home or select Account → Preferences → Glass appearance. Drag or tap the tracks, use the step buttons, or choose a preset. The web preview stores settings in session storage. Native builds use the existing SecureStore adapter. The initial Frosted preset uses 22px blur on web, 30% opacity, 120% saturation, 60% edge lighting and sand tint.
+Open the sliders icon on Home or select Account → Preferences → Glass appearance. Drag or tap the tracks, use the step buttons, or choose a preset. The web preview stores settings in session storage. Native builds use the existing SecureStore adapter. The initial Frosted preset uses 22px blur on web, 30% opacity, 120% saturation, 60% edge lighting and sky tint.
 
 The web build uses backdrop filters. Native builds use expo-blur. Android 12+ uses a shared blur target per screen. Earlier Android devices use solid panels. On iOS the saturation control adjusts tint strength. Reduced transparency on iOS and supported browsers switches to solid panels.
 

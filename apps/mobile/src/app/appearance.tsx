@@ -90,10 +90,10 @@ export default function Appearance() {
     [tr('Solid', 'Opaque'), { blur: 32, opacity: 0.86, saturation: 1, edge: 0.35 }],
   ] as const;
   const tints = [
-    [defaults.tint, tr('Sand', 'Sable')],
+    [defaults.tint, tr('Sky', 'Ciel')],
     ['#ffffff', tr('White', 'Blanc')],
     ['#81e3b2', tr('Mint', 'Menthe')],
-    ['#84bfff', tr('Sky', 'Ciel')],
+    ['#eadbc7', tr('Sand', 'Sable')],
     ['#b697ff', tr('Lilac', 'Lilas')],
   ] as const;
   return (
@@ -145,7 +145,7 @@ export default function Appearance() {
               onPress={() => update({ tint })}
               style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: tint, alignItems: 'center', justifyContent: 'center' }}
             >
-              {settings.tint === tint && <Check color="#16251a" size={20} />}
+              {settings.tint === tint && <Check color="#121B2D" size={20} />}
             </Pressable>
           ))}
         </View>
