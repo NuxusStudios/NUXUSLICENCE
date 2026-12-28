@@ -35,8 +35,9 @@ defaults:
 jobs:
   build:
     name: Build (${{ matrix.target }})
-    runs-on: macos-26
-    timeout-minutes: 60
+    # Apple silicon Macs are often all taken, so only the simulator, which needs one, asks for it.
+    runs-on: ${{ matrix.target == 'simulator' && 'macos-26' || 'macos-26-intel' }}
+    timeout-minutes: 90
     permissions:
       contents: write # the simulator build saves its pictures to a branch
     strategy:
