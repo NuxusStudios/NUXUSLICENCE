@@ -59,7 +59,7 @@ jobs:
       - name: Look for an earlier build of the same app
         id: app
         if: matrix.target == 'simulator'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: apps/mobile/build/Build/Products/Release-iphonesimulator/PolisPass.app
           key: sim-xcode26.6-${{ runner.arch }}-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/app.json', 'apps/mobile/eas.json', 'apps/mobile/src/**', 'apps/mobile/assets/**', 'apps/mobile/locales/**') }}
@@ -92,7 +92,7 @@ jobs:
           CODE_SIGN_IDENTITY=- > "$LOG" 2>&1
       - name: Keep the build for next time
         if: matrix.target == 'simulator' && steps.app.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: apps/mobile/build/Build/Products/Release-iphonesimulator/PolisPass.app
           key: ${{ steps.app.outputs.cache-primary-key }}

@@ -39,9 +39,6 @@ appId: com.polispass.app
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: 6-qr
-- scrollUntilVisible:
-    element: 'Done'
-    centerElement: true
 - tapOn: 'Done'
 # Swipe from the left edge: back.
 - swipe:
