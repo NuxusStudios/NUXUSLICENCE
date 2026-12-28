@@ -978,7 +978,8 @@ export async function buildApp(opts: AppOptions = {}) {
     });
 
     secure.post('/v1/me/push-tokens', async (req) => {
-      const { token } = z.object({ token: z.string().min(1) }).parse(req.body);
+      // Apple's device token. It becomes part of an address, so nothing but hex gets in.
+      const { token } = z.object({ token: z.string().regex(/^[0-9a-f]{64,200}$/i) }).parse(req.body);
       const account = me(req);
       if (!account.pushTokens.includes(token)) account.pushTokens.push(token);
       return { ok: true };

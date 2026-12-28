@@ -3,7 +3,6 @@ import { Platform } from 'react-native';
 import { router } from 'expo-router';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
-import Constants from 'expo-constants';
 import { api } from './api';
 
 if (Platform.OS !== 'web') {
@@ -23,22 +22,15 @@ if (Platform.OS !== 'web') {
  */
 export function usePushRegistration(enabled: boolean) {
   useEffect(() => {
-    if (!enabled || Platform.OS === 'web' || !Device.isDevice) return;
+    // The server sends straight to Apple. Android needs a Firebase project first.
+    if (!enabled || Platform.OS !== 'ios' || !Device.isDevice) return;
     (async () => {
       try {
-        if (Platform.OS === 'android') {
-          await Notifications.setNotificationChannelAsync('default', {
-            name: 'Default',
-            importance: Notifications.AndroidImportance.DEFAULT,
-          });
-        }
         let { status } = await Notifications.getPermissionsAsync();
         if (status !== 'granted') ({ status } = await Notifications.requestPermissionsAsync());
         if (status !== 'granted') return;
-        const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
-        if (!projectId) return; // set after `eas init`
-        const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
-        await api.registerPushToken(data);
+        const { data } = await Notifications.getDevicePushTokenAsync();
+        await api.registerPushToken(data as string);
       } catch {
         // Push is optional; the in-app inbox is the durable channel.
       }

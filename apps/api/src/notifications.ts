@@ -1,3 +1,6 @@
+import { connect } from 'node:http2';
+import { importPKCS8, SignJWT } from 'jose';
+import { config } from './config.js';
 import { newId } from './crypto.js';
 import type { Store } from './store.js';
 import type { Account, InboxMessage } from './types.js';
@@ -6,24 +9,58 @@ export interface PushSender {
   send(tokens: string[], message: { title: string; body: string; data?: Record<string, string> }): Promise<void>;
 }
 
+let token: { jwt: string; madeAt: number } | undefined;
+/** Apple asks for one token to be reused for 20 to 60 minutes. */
+async function providerToken(teamId: string, keyId: string, pem: string): Promise<string> {
+  if (!token || Date.now() - token.madeAt > 45 * 60_000) {
+    const jwt = await new SignJWT({}).setProtectedHeader({ alg: 'ES256', kid: keyId }).setIssuer(teamId).setIssuedAt().sign(await importPKCS8(pem, 'ES256'));
+    token = { jwt, madeAt: Date.now() };
+  }
+  return token.jwt;
+}
+
 /**
- * Default sender posts to the Expo push service, which fans out to APNs / FCM.
- * Disabled unless EXPO_PUSH_ENABLED=true so local dev and tests never send.
+ * Sends straight to Apple (APNs over HTTP/2). Does nothing until the APPLE_* keys
+ * are set. iPhone only: Android would need a Firebase project.
  */
-export const expoPushSender: PushSender = {
+export const applePushSender: PushSender = {
   async send(tokens, message) {
-    if (process.env.EXPO_PUSH_ENABLED !== 'true' || tokens.length === 0) return;
-    await fetch('https://exp.host/--/api/v2/push/send', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify(
-        tokens.map((to) => ({ to, title: message.title, body: message.body, data: message.data, sound: 'default' })),
-      ),
-    });
+    const { teamId, keyId, privateKeyPem, clientId, pushUrl } = config.apple;
+    if (!teamId || !keyId || !privateKeyPem || tokens.length === 0) return;
+    const authorization = `bearer ${await providerToken(teamId, keyId, privateKeyPem)}`;
+    const payload = JSON.stringify({ aps: { alert: { title: message.title, body: message.body }, sound: 'default' }, body: message.data });
+    const session = connect(pushUrl);
+    try {
+      await new Promise<void>((resolve, reject) => {
+        session.on('error', reject);
+        session.setTimeout(10_000, () => reject(new Error('Apple did not answer')));
+        const sends = tokens.map(
+          (device) =>
+            new Promise<void>((done, fail) => {
+              const req = session.request({ ':method': 'POST', ':path': `/3/device/${device}`, authorization, 'apns-topic': clientId, 'apns-push-type': 'alert' });
+              let status = 0;
+              let answer = '';
+              req.setEncoding('utf8');
+              req.on('response', (h) => (status = Number(h[':status'])));
+              req.on('data', (chunk: string) => (answer += chunk));
+              req.on('error', fail);
+              req.on('end', () => {
+                // The reason ("BadDeviceToken", "Unregistered"...) is safe to log; the device token isn't.
+                if (status !== 200) console.warn(`Apple refused a notification: ${status} ${answer}`);
+                done();
+              });
+              req.end(payload);
+            }),
+        );
+        Promise.all(sends).then(() => resolve(), reject);
+      });
+    } finally {
+      session.destroy();
+    }
   },
 };
 
-let pushSender: PushSender = expoPushSender;
+let pushSender: PushSender = applePushSender;
 
 export function setPushSender(sender: PushSender) {
   pushSender = sender;

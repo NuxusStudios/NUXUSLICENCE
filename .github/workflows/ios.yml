@@ -3,7 +3,8 @@
 # - Every push that touches the app builds it twice: for a real iPhone (unsigned),
 #   and for a simulated one, where it is opened, tapped through and photographed.
 #   The pictures replace the contents of the `ios-preview` branch.
-# - A tag named testflight-<anything> signs the app and sends it to TestFlight.
+# - A tag named testflight-<anything> signs the demo app and sends it to TestFlight;
+#   testflight-live-<anything> does the same for the version that uses the real server.
 #   That needs an Apple Developer membership and four repository secrets:
 #   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 (an App Store Connect
 #   API key with the Admin role).
@@ -55,8 +56,10 @@ jobs:
           cache-dependency-path: apps/mobile/package-lock.json
       - name: Install
         run: npm ci 2>&1 | tee "$LOG"
-      - name: Use the production settings from eas.json
-        run: node -p "Object.entries(require('./eas.json').build.production.env).map(([k, v]) => k + '=' + v).join('\n')" >> "$GITHUB_ENV"
+      - name: Load the settings from eas.json
+        env:
+          PROFILE: ${{ startsWith(github.ref_name, 'testflight-live') && 'live' || 'production' }}
+        run: node -p "Object.entries(require('./eas.json').build[process.env.PROFILE].env).map(([k, v]) => k + '=' + v).join('\n')" >> "$GITHUB_ENV"
       - name: Generate the iPhone project
         run: |
           npx expo prebuild --platform ios 2>&1 | tee "$LOG"

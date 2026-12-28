@@ -1,10 +1,11 @@
 import { createServer, type Server } from 'node:http';
+import { createServer as createHttp2Server, type ServerHttp2Stream } from 'node:http2';
 import { generateKeyPairSync } from 'node:crypto';
 import { exportJWK, generateKeyPair, importSPKI, jwtVerify, SignJWT } from 'jose';
 import { afterEach, beforeAll, afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { config } from '../src/config.js';
-import { notify, setPushSender, expoPushSender } from '../src/notifications.js';
+import { notify, setPushSender, applePushSender } from '../src/notifications.js';
 import { DEMO_PIN, seed } from '../src/seed.js';
 import { Store } from '../src/store.js';
 import { hashPassword } from '../src/crypto.js';
@@ -101,8 +102,39 @@ describe('push notifications', () => {
     const account = [...store.accounts.values()][0]!;
     notify(store, account, { category: 'fine', title: 'New ticket', body: 'Plate CVPS 123, $390.00' });
     notify(store, { ...account, language: 'fr' }, { category: 'fine', title: 'New ticket', body: 'x' });
-    setPushSender(expoPushSender);
+    setPushSender(applePushSender);
     expect(sent.join()).not.toMatch(/ticket|CVPS|390/i);
     expect(sent[1]).toContain('nouveau message');
+  });
+
+  it('go straight to Apple, one per phone, and one refusal does not stop the rest', async () => {
+    const seen: { path: string; topic: string; auth: string; body: any }[] = [];
+    const server = createHttp2Server();
+    server.on('stream', (stream: ServerHttp2Stream, h) => {
+      let body = '';
+      stream.setEncoding('utf8').on('data', (c: string) => (body += c));
+      stream.on('end', () => {
+        const path = String(h[':path']);
+        seen.push({ path, topic: String(h['apns-topic']), auth: String(h.authorization), body: JSON.parse(body) });
+        const bad = path.endsWith('bb');
+        stream.respond({ ':status': bad ? 410 : 200 });
+        stream.end(bad ? '{"reason":"Unregistered"}' : '');
+      });
+    });
+    await new Promise<void>((r) => server.listen(0, r));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    Object.assign(config.apple, { teamId: 'TEAM', keyId: 'KEY', privateKeyPem: apple.privateKey, pushUrl: `http://localhost:${(server.address() as { port: number }).port}` });
+    try {
+      await applePushSender.send(['bb', 'aa'], { title: 'Polis Pass', body: 'Hello', data: { link: '/fine/1' } });
+    } finally {
+      server.close();
+    }
+    expect(seen.map((s) => s.path).sort()).toEqual(['/3/device/aa', '/3/device/bb']);
+    expect(seen[0]).toMatchObject({ topic: 'com.polispass.app', body: { aps: { alert: { title: 'Polis Pass', body: 'Hello' } }, body: { link: '/fine/1' } } });
+    const { payload, protectedHeader } = await jwtVerify(seen[0]!.auth.replace('bearer ', ''), await importSPKI(apple.publicKey, 'ES256'));
+    expect([payload.iss, protectedHeader.kid]).toEqual(['TEAM', 'KEY']);
+    expect(warn.mock.calls.join()).toContain('Unregistered');
+    expect(warn.mock.calls.join()).not.toContain('device/bb');
+    warn.mockRestore();
   });
 });

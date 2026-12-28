@@ -81,7 +81,7 @@ fines) to avoid a wide migration up front; normalize later if query needs grow.
 
 - `npm test`, `npm run test:db` + typecheck + lint gate every PR.
 - Migrations run as a pipeline step; app refuses to boot on a schema mismatch.
-- EAS build/submit for the app (see `eas.json`, `APP-STORE-RELEASE.md`).
+- Build the app on GitHub's Macs (see `apps/mobile/RELEASE.md`).
 
 None of this changes the app or the public API; it is infrastructure behind the
 same contract.

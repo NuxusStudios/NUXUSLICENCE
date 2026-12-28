@@ -19,8 +19,8 @@ would present sample documents as real ones (2.3.1), and can end the developer a
 
 ## TestFlight (possible now)
 
-`eas build --platform ios --profile production` is the built-in demo and needs no server.
-`--profile live-store` uses the real server once it is running.
+How to send one: [`../RELEASE.md`](../RELEASE.md). A `testflight-*` tag is the built-in demo and
+needs no server; `testflight-live-*` uses the real server once it is running.
 
 - **Internal testers** (up to 100 people on your App Store Connect team): no review.
 - **External testers:** Apple reviews the first build against the same rules, so the
@@ -37,7 +37,7 @@ Text for *What to Test*:
 
 | Item | Where |
 |---|---|
-| Name, subtitle, description, keywords, links, categories (English and French) | `../store.config.json`, sent with `eas metadata:push` |
+| Name, subtitle, description, keywords, links, categories (English and French) | `../store.config.json`, copied into App Store Connect |
 | Screenshots, iPhone 6.9", five per language | `screenshots/`, uploaded by hand |
 | Icon, launch screen, permission texts, privacy manifest | in the build |
 | Account deletion, privacy policy and terms inside the app | in the build |
@@ -47,7 +47,7 @@ Take them again on an iPhone from the final app, once Ontario has agreed.
 
 ## Answers for App Store Connect
 
-**App privacy** (for `live-store`; keep in step with `privacyManifests` in `app.json` and
+**App privacy** (for the live version; keep in step with `privacyManifests` in `app.json` and
 the [privacy policy](https://polispass.com/privacy.html)). No tracking. Everything is linked
 to the user and used only for *App functionality*:
 
@@ -78,6 +78,6 @@ answer them in App Store Connect.
 > The camera is used only on the "Verify an ID" screen.
 > The Apple and Google sign-in buttons are switched on by our server.
 
-Before submitting `live-store`: make a mailbox for the reviewer, switch Apple and Google
+Before submitting the live version: make a mailbox for the reviewer, switch Apple and Google
 sign-in to their final state (2.5.19 forbids hidden features), add a public contact address
 to the support page (1.5), and have the draft privacy policy and terms finished by a lawyer.

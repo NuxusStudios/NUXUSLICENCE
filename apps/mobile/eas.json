@@ -30,11 +30,6 @@
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_83hjvF8vHKKXnfM3yNzx9g_-LqA3wkz"
       }
     },
-    "live-store": {
-      "extends": "live",
-      "distribution": "store",
-      "autoIncrement": true
-    },
     "production": {
       "autoIncrement": true,
       "env": {

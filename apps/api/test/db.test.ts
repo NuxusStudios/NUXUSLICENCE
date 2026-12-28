@@ -83,7 +83,7 @@ describe.skipIf(!url)('Postgres', () => {
     await call('POST', '/v1/signatures', { documentTitle: 'Form', documentContent: 'text', consent: true, pin: '4826' });
     await call('PUT', '/v1/me/signature', { path: 'M0 0 L9 9' });
     await call('PUT', '/v1/me/preferences', { notifications: { renewals: false } });
-    await call('POST', '/v1/me/push-tokens', { token: 'ExponentPushToken[x]' });
+    await call('POST', '/v1/me/push-tokens', { token: 'ab'.repeat(32) });
     await call('POST', '/v1/feedback', { kind: 'rating', rating: 5 });
     const [card] = (await call('GET', '/v1/me/cards')).filter((c: { last4: string }) => c.last4 === '4242');
     await call('DELETE', `/v1/me/cards/${card.id}`);
@@ -111,7 +111,7 @@ describe.skipIf(!url)('Postgres', () => {
     const { person } = (await second.app.inject({ url: '/v1/me', headers: user.headers })).json();
     expect(person.address.line1).toBe('9 New Road');
     const account = second.store.accounts.get(user.id)!;
-    expect(account.pushTokens).toEqual(['ExponentPushToken[x]']);
+    expect(account.pushTokens).toEqual(['ab'.repeat(32)]);
     expect(account.pinHash).toMatch(/^scrypt/);
     await second.app.close();
   });
@@ -205,12 +205,12 @@ describe.skipIf(!url)('Postgres', () => {
     const connect = pool.connect.bind(pool);
     // The driver itself also calls connect with a callback.
     pool.connect = ((cb?: (err: Error) => void) => (cb ? cb(new Error('down')) : Promise.reject(new Error('down')))) as typeof pool.connect;
-    await app.inject({ method: 'POST', url: '/v1/me/push-tokens', headers: other.headers, payload: { token: 'late' } });
+    await app.inject({ method: 'POST', url: '/v1/me/push-tokens', headers: other.headers, payload: { token: 'cd'.repeat(32) } });
     expect((await app.inject({ url: '/ready' })).statusCode).toBe(503);
     pool.connect = connect;
     await db.flush();
     expect((await app.inject({ url: '/ready' })).statusCode).toBe(200);
-    expect((await admin.query('select push_tokens from public.accounts where id = $1', [other.id])).rows[0].push_tokens).toEqual(['late']);
+    expect((await admin.query('select push_tokens from public.accounts where id = $1', [other.id])).rows[0].push_tokens).toEqual(['cd'.repeat(32)]);
     await app.close();
   });
 

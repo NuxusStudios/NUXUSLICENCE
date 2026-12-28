@@ -5,7 +5,7 @@
 │  Polis Pass mobile app    │ ───────────────────────▶ │  Polis Pass API (apps/api)     │
 │  Expo / React Native     │ ◀─────────────────────── │  Fastify + TypeScript         │
 │  iOS · Android · (web)   │   push (APNs/FCM via     │                               │
-└──────────┬───────────────┘   Expo push service)     │  • accounts & sessions        │
+└──────────┬───────────────┘   Apple notifications)   │  • accounts & sessions        │
            │                                          │  • wallet presentations (ES256)│
            │ QR (signed, 90s TTL)                     │  • fines / payments / disputes│
            ▼                                          │  • service requests, inbox    │
