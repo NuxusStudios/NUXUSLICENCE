@@ -8,6 +8,8 @@ import { useI18n } from '../lib/i18n';
 import { fonts, radius } from '../lib/theme';
 import { templateFor, type CardPalette } from '../lib/credentials/templates';
 import { OntarioLicenceFront, OntarioLicenceBack } from './credentials/OntarioDriversLicence';
+import { OntarioHealthCardFront } from './credentials/OntarioHealthCard';
+import { OntarioPermitCard } from './credentials/OntarioVehiclePermit';
 import type { Credential } from '../lib/types';
 import type { IconName } from './ui';
 
@@ -225,9 +227,11 @@ export function DocumentCard({ credential, compact, animated = !compact }: { cre
   const conditionCodes = (credential.conditions ?? []).map((c) => c.split(' ')[0]).join(' ');
   const topRight = isVehicle ? credential.vehicle?.plate : credential.licenceClass ? `${t('class')} ${credential.licenceClass}` : credential.documentNumber.slice(-6);
 
-  // Ontario driver's licence has a dedicated 1-to-1 face.
-  if (profile.code === 'ON' && credential.type === 'driver_licence') {
-    return <OntarioLicenceFront credential={credential} animated={animated} />;
+  // Ontario documents have their own faces; photo cards and other places use the generic one below.
+  if (profile.code === 'ON') {
+    if (credential.type === 'driver_licence') return <OntarioLicenceFront credential={credential} animated={animated} />;
+    if (credential.type === 'health_card') return <OntarioHealthCardFront credential={credential} animated={animated} />;
+    if (isVehicle) return <OntarioPermitCard credential={credential} animated={animated} />;
   }
 
   return (

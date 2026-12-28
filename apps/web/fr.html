@@ -50,6 +50,7 @@
   .nav-links{display:flex;gap:30px;align-items:center}
   .nav-links a{font-size:15px;color:var(--muted);font-weight:500}
   .nav-links a:hover{color:var(--ink)}
+  .nav-links a.btn-primary{color:#fff}
   .btn{display:inline-flex;align-items:center;gap:9px;font-weight:600;border-radius:999px;cursor:pointer;border:none;font-size:15px}
   .btn-primary{background:var(--grad);color:#fff;padding:12px 22px;box-shadow:0 8px 24px rgba(91,76,246,0.35)}
   .btn-primary:hover{filter:brightness(1.06)}
@@ -58,7 +59,7 @@
   .lang{border:1px solid var(--glass-brd);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;letter-spacing:.5px;color:var(--ink)}
   .lang:hover{border-color:var(--glass-rim)}
 
-  .hero{display:grid;grid-template-columns:1.1fr 0.9fr;gap:40px;align-items:center;padding:84px 0 60px}
+  .hero{display:grid;grid-template-columns:1.1fr 0.9fr;gap:40px;align-items:center;padding:84px 24px 60px}
   .hero h1{font-size:64px;font-weight:700;margin:18px 0}
   .hero p.lede{font-size:21px;color:var(--muted);max-width:580px;margin-bottom:32px}
   .cta-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
@@ -85,7 +86,7 @@
   .hw-v2{top:226px;left:-3px;width:3px;height:48px;border-radius:3px 0 0 3px}
   .hw-power{top:182px;right:-3px;width:3px;height:74px;border-radius:0 3px 3px 0;background:linear-gradient(270deg,#404040,#171717)}
   .fbadge{position:absolute;display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:18px;z-index:30;
-    background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.02));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    background:rgba(13,17,34,.86);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
     box-shadow:0 0 0 1px rgba(255,255,255,.1),0 25px 50px -12px rgba(0,0,0,.8),inset 0 1px 1px rgba(255,255,255,.2)}
   .fbadge-tl{top:40px;left:-52px}
   .fbadge-br{bottom:92px;right:-52px}
@@ -156,10 +157,10 @@
   .ci-screen{position:absolute;inset:7px;border-radius:38px;overflow:hidden;background:#050914}
   .ci-screen img{width:100%;height:100%;object-fit:cover;display:block}
   .ci-island{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:92px;height:26px;background:#000;border-radius:999px;z-index:5}
-  .ci-badge{position:absolute;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;z-index:8;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.02));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 25px 50px -12px rgba(0,0,0,.8),inset 0 1px 1px rgba(255,255,255,.2)}
+  .ci-badge{position:absolute;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;z-index:8;background:rgba(13,17,34,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 25px 50px -12px rgba(0,0,0,.8),inset 0 1px 1px rgba(255,255,255,.2)}
   .ci-badge .ic{width:38px;height:38px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:16px;border:1px solid;flex:none}
   .ci-badge .t{font-size:13px;font-weight:700;color:#fff;line-height:1.2}
-  .ci-badge .s{font-size:11px;color:rgba(199,214,255,.6);line-height:1.2}
+  .ci-badge .s{font-size:11px;color:var(--muted);line-height:1.2}
   .ci-b1{top:26px;left:-34px}
   .ci-b2{bottom:54px;right:-34px}
 
@@ -254,7 +255,7 @@
       <p class="lede">Polis Pass réunit les documents et services d'un gouvernement — permis de conduire, carte Santé, certificat d'immatriculation et plus — dans une seule application sécurisée. Vérifiez leur statut, renouvelez, payez vos contraventions et prouvez votre identité d'un simple toucher. Conçu pour être adopté par toute juridiction.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="#get">Obtenir l'appli</a>
-        <a class="btn btn-ghost" href="https://claude.ai/artifact/ASjUyfq4v92UFzSvxtr4aR" target="_blank" rel="noopener">▶ Essayer la démo</a>
+        <a class="btn btn-ghost" href="#inside">Voir l'appli</a>
       </div>
       <div class="stores">
         <div class="store"><span class="soon">Bientôt</span>
@@ -304,7 +305,7 @@
           <svg viewBox="0 0 24 24"><path d="M16.5 1.6c.1 1-.3 2-1 2.8-.7.8-1.8 1.4-2.8 1.3-.1-1 .4-2 1-2.7.7-.8 1.9-1.4 2.8-1.4zM20 17.4c-.5 1.2-.8 1.7-1.5 2.8-1 1.5-2.3 3.3-4 3.3-1.5 0-1.9-1-4-1-2 0-2.5 1-4 1-1.6 0-2.9-1.7-3.9-3.1-2.7-4-3-8.7-1.3-11.2 1.2-1.8 3-2.8 4.8-2.8 1.8 0 2.9 1 4.4 1 1.4 0 2.3-1 4.4-1 1.5 0 3.2.9 4.3 2.4-3.8 2.1-3.2 7.5.8 8.8z"/></svg>
           <div><div class="s1">Téléchargez sur l'</div><div class="s2">App Store</div></div>
         </div>
-        <a class="btn btn-primary" style="padding:14px 24px" href="https://claude.ai/artifact/ASjUyfq4v92UFzSvxtr4aR" target="_blank" rel="noopener">▶ Essayer la démo</a>
+        <a class="btn btn-primary" style="padding:14px 24px" href="#inside">Voir l'appli</a>
       </div>
     </div>
     <div class="ci-cardwrap">
@@ -391,9 +392,6 @@
     </div>
     <div class="pc-cap" id="pcCap" aria-live="polite"></div>
     <div class="pc-dots" id="pcDots" role="tablist" aria-label="Écrans de l'application"></div>
-    <div class="pc-ctaRow">
-      <a class="btn-shad" href="https://claude.ai/artifact/ASjUyfq4v92UFzSvxtr4aR" target="_blank" rel="noopener">Ouvrir la démo</a>
-    </div>
   </section>
 
   <!-- SERVICES GOUVERNEMENTAUX -->
@@ -419,7 +417,7 @@
             <option>Réserver un examen de conduite</option>
           </select></div>
         </div>
-        <a class="btn btn-primary" href="https://claude.ai/artifact/ASjUyfq4v92UFzSvxtr4aR" target="_blank" rel="noopener">Continuer dans l'appli</a>
+        <a class="btn btn-primary" href="#get">Obtenir l'appli</a>
       </div>
       <div class="gov-card">
         <p class="lvl">Municipal · Votre ville</p>
@@ -440,7 +438,7 @@
             <option>Permis pour animal de compagnie</option>
           </select></div>
         </div>
-        <a class="btn btn-primary" href="https://claude.ai/artifact/ASjUyfq4v92UFzSvxtr4aR" target="_blank" rel="noopener">Continuer dans l'appli</a>
+        <a class="btn btn-primary" href="#get">Obtenir l'appli</a>
       </div>
     </div>
   </section>
@@ -477,7 +475,7 @@
           <svg viewBox="0 0 24 24"><path d="M3.6 2.3c-.2.2-.3.6-.3 1v17.4c0 .4.1.8.3 1l9.3-9.7L3.6 2.3zm11 8.9l2.9-3L6.3 2c-.3-.2-.6-.2-.9-.1l9.2 9.3zm0 1.6L5.4 22c.3.1.6.1.9-.1l11.2-6.2-2.9-2.9zm5.6-2.3l-2.4-1.3-3.2 3.3 3.2 3.3 2.4-1.3c.9-.5.9-1.9 0-2.4z"/></svg>
           <div><div class="s1">Disponible sur</div><div class="s2">Google Play</div></div>
         </div>
-        <a class="btn btn-primary" style="padding:14px 24px" href="https://claude.ai/artifact/ASjUyfq4v92UFzSvxtr4aR" target="_blank" rel="noopener">▶ Essayer la démo</a>
+        <a class="btn btn-primary" style="padding:14px 24px" href="#inside">Voir l'appli</a>
       </div>
     </div>
   </section>
@@ -489,7 +487,7 @@
     <details><summary>Est-ce gratuit?</summary><p>Oui — Polis Pass est gratuit pour les résidents. La plateforme est sous licence auprès du gouvernement; ce n'est pas vous qui payez.</p></details>
     <details><summary>Que se passe-t-il si je perds mon téléphone?</summary><p>Vous pouvez révoquer votre portefeuille instantanément, ce qui bloque toute utilisation de vos justificatifs depuis cet appareil. Vérifiez à nouveau votre identité sur un nouvel appareil pour rétablir l'accès.</p></details>
     <details><summary>Un permis numérique remplace-t-il mon permis physique?</summary><p>Là où il est accepté, c'est un complément pratique. Conservez vos documents physiques jusqu'à ce qu'une autorité émettrice confirme que la version numérique est acceptée pour un usage donné.</p></details>
-    <details><summary>Comment ma vie privée est-elle protégée?</summary><p>Polis Pass réduit les données au minimum dès la conception : divulgation sélective, vérification hors ligne, stockage au Canada et aucune vente de vos données. Voir la section Confidentialité ci-dessus.</p></details>
+    <details><summary>Comment ma vie privée est-elle protégée?</summary><p>Polis Pass réduit les données au minimum dès la conception : divulgation sélective, vérification hors ligne, suppression sur demande et aucune vente de vos données. Voir la section Confidentialité ci-dessus.</p></details>
   </section>
 </main>
 
@@ -500,9 +498,9 @@
         <div class="brand" style="margin-bottom:12px"><span class="logo">◈</span> Polis Pass</div>
         <p class="muted" style="font-size:15px">Un portefeuille numérique gouvernemental pour toute juridiction. Sécurisé, confidentiel, bilingue.</p>
       </div>
-      <div class="foot-col"><h4>Produit</h4><a href="#features">Fonctionnalités</a><a href="#how">Comment ça marche</a><a href="#services">Services gouvernementaux</a><a href="#privacy">Confidentialité</a><a href="https://claude.ai/artifact/ASjUyfq4v92UFzSvxtr4aR" target="_blank" rel="noopener">Démo</a></div>
-      <div class="foot-col"><h4>Entreprise</h4><a href="#faq">FAQ</a><a href="#">Contact</a><a href="#">Carrières</a></div>
-      <div class="foot-col"><h4>Mentions légales</h4><a href="#">Politique de confidentialité</a><a href="#">Conditions d'utilisation</a><a href="#">Accessibilité</a></div>
+      <div class="foot-col"><h4>Produit</h4><a href="#features">Fonctionnalités</a><a href="#how">Comment ça marche</a><a href="#services">Services gouvernementaux</a><a href="#privacy">Confidentialité</a></div>
+      <div class="foot-col"><h4>Entreprise</h4><a href="#faq">FAQ</a><a href="support-fr.html">Aide</a><a href="support-fr.html#contact">Contact</a></div>
+      <div class="foot-col"><h4>Mentions légales</h4><a href="privacy-fr.html">Politique de confidentialité</a><a href="terms-fr.html">Conditions d'utilisation</a><a href="support-fr.html#accessibility">Accessibilité</a></div>
       <div class="foot-col"><h4>Langue</h4><a href="index.html">English</a><a href="fr.html">Français</a></div>
     </div>
     <p class="disclaimer">Polis Pass est un prototype et n'est affilié à aucun gouvernement ni approuvé par aucun; les juridictions et services nommés sont fournis à titre d'exemple. Les écrans présentés utilisent des données de démonstration et ne sont pas des documents gouvernementaux valides. « App Store » et « Google Play » sont des marques de commerce de leurs propriétaires respectifs; les fiches sont à venir. © <span id="yr"></span> Polis Pass.</p>

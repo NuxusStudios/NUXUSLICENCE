@@ -6,7 +6,7 @@ The mobile app is a standard Expo project. Expo Application Services (EAS) build
 
 1. **Publisher account.** Apple and Google expect apps that handle government ID, government services or other sensitive regulated data to be published by **the government entity itself** (or an explicitly authorised vendor). See [ONTARIO-CONSIDERATIONS.md §10](./ONTARIO-CONSIDERATIONS.md). Check the current wording of App Store Review Guideline 5.1.1 and Google Play's government-apps policy when you submit.
 2. **Accounts:** an Apple Developer Program **organisation** membership and a Google Play Console **organisation** account.
-3. **Identifiers:** replace `com.polispass.app` in `apps/mobile/app.json` (`ios.bundleIdentifier`, `android.package`) with the publisher's reverse-DNS id.
+3. **Identifiers:** it is `com.polispass.app`; keep it, or change it to the publisher's own id before the first upload (it can't change after)
 4. **Branding:** swap `assets/icon.png` and the adaptive icons, plus the colour tokens in `src/lib/theme.ts`, for the publisher's design system.
 5. **Production API URL:** set `EXPO_PUBLIC_API_URL` in `eas.json` → `build.production.env`.
 6. **Prototype watermark:** leave `EXPO_PUBLIC_PROTOTYPE=true` until the issuing authority signs off. It stamps "SPECIMEN · PROTOTYPE" on every document.

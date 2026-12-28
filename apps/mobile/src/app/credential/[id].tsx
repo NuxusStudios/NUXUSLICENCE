@@ -124,7 +124,7 @@ export default function CredentialScreen() {
         ) : (
           <>
             <Row label={t('sex')} value={h.sex} />
-            <Row label={t('height')} value={`${h.heightCm} cm`} />
+            {cred.type !== 'health_card' && <Row label={t('height')} value={`${h.heightCm} cm`} />}
           </>
         )}
         <Row label={t('address')} value={`${h.address.line1}${h.address.line2 ? `, ${h.address.line2}` : ''}\n${h.address.city} ${h.address.province} ${h.address.postalCode}`} />

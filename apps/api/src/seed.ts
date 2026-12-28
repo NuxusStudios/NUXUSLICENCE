@@ -92,8 +92,8 @@ function addAlex(store: Store, account: Account, id: (name: string) => string, p
     type: 'health_card',
     documentNumber: '9876-543-210-XY',
     discriminator: 'HC2209318',
-    issuedOn: '2021-05-14',
-    expiresOn: '2026-11-14',
+    issuedOn: '2023-05-14',
+    expiresOn: '2028-05-14',
     status: 'valid',
   });
   store.credentials.set(id('cred_alex_vp_car'), {

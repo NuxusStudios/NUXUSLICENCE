@@ -114,7 +114,7 @@ function WordmarkTrillium({ size = 15, color = NAVY }: { size?: number; color?: 
 // Portrait (specimen placeholder): greyscale head-and-shoulders + initials.
 // ---------------------------------------------------------------------------
 
-function Portrait({ initials, w, h, faint }: { initials: string; w: number; h: number; faint?: boolean }) {
+export function Portrait({ initials, w, h, faint }: { initials: string; w: number; h: number; faint?: boolean }) {
   return (
     <Svg width={w} height={h} viewBox="0 0 100 130" {...(Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const })}>
       <Defs>
@@ -149,7 +149,7 @@ function Field({ x, y, vx, vy = y, n, label = '', value, style }: { x: number; y
 }
 
 /** Scales the fixed 343×216 layout to the width it is shown at. */
-function Canvas({ width, children }: { width: number; children: ReactNode }) {
+export function Canvas({ width, children }: { width: number; children: ReactNode }) {
   return (
     <View
       style={{
@@ -168,7 +168,7 @@ function Canvas({ width, children }: { width: number; children: ReactNode }) {
   );
 }
 
-function Sheen({ width }: { width: number }) {
+export function Sheen({ width }: { width: number }) {
   const [x] = useState(() => new Animated.Value(0));
   const [reduce, setReduce] = useState(false);
   useEffect(() => {
@@ -210,7 +210,7 @@ function Sheen({ width }: { width: number }) {
   );
 }
 
-function Watermark() {
+export function Watermark() {
   if (!IS_PROTOTYPE) return null;
   return (
     <View pointerEvents="none" style={styles.watermarkWrap}>

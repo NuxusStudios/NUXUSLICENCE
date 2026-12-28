@@ -7,6 +7,8 @@ image assets, so it deploys anywhere.
 ## Structure
 
 - `index.html` — the whole page (inline CSS, self-contained).
+- `privacy.html`, `terms.html`, `support.html` (and `-fr` versions) with `page.css` — drafts for the
+  test version. Before launch: legal review, the operator's name, a support address.
 - `assets/` — app screenshots used as the phone previews.
 
 ## Run locally
@@ -29,7 +31,7 @@ Point any static host at this folder (`apps/web`):
 ## Notes
 
 - The App Store / Google Play buttons are marked **Soon** — the apps aren't
-  published yet. The primary live CTA links to the interactive demo.
+  published yet. There is no public demo, so the buttons lead to the screens on the page.
 - The footer carries the prototype disclaimer (not affiliated with the
   Government of Ontario; screens use demo data). Keep it until the product ships.
 - Bilingual: `index.html` (English) and `fr.html` (French), with a language switch

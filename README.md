@@ -91,7 +91,7 @@ The ticket appears in the demo user's **Tickets** tab and **Inbox** right away.
 ## Checks
 
 ```bash
-cd apps/api && npm test            # 70 API tests (auth, camera matching, payments, requests, appointments, consents, plates…)
+cd apps/api && npm test            # API tests, and `npm run test:db` for the database (auth, camera matching, payments, requests, appointments, consents, plates…)
 node scripts/sync-shared.mjs       # after editing packages/shared (a test fails if the copies drift)
 cd apps/api && npm run typecheck
 cd apps/mobile && npm run typecheck && npm run lint

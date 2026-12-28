@@ -36,7 +36,8 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: c.accent,
         tabBarInactiveTintColor: c.textFaint,
-        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 0.1 },
+        // The negative margin cancels the tab button's own side padding, so "Documents" fits on narrow phones.
+        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 0.1, marginHorizontal: -5, maxWidth: 80 },
         tabBarStyle: { position: 'absolute', left: gutter, right: gutter, bottom: Math.max(insets.bottom, 12), borderRadius: 33, backgroundColor: 'transparent', borderTopWidth: 0, elevation: 0, height: 66, paddingTop: 6, paddingBottom: 8, paddingHorizontal: 6 },
         tabBarBackground: () => <TabBarBackground />,
       }}
@@ -44,7 +45,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: t('tabHome'), tabBarIcon: icon('home') }} />
       <Tabs.Screen name="wallet" options={{ title: t('tabWallet'), tabBarIcon: icon('wallet') }} />
       <Tabs.Screen name="services" options={{ title: tr('Services', 'Services'), tabBarIcon: icon('grid') }} />
-      <Tabs.Screen name="fines" options={{ title: t('tabFines'), tabBarIcon: icon('receipt') }} />
+      <Tabs.Screen name="fines" options={{ title: t('tabFines'), tabBarLabel: tr('Tickets', 'Amendes'), tabBarIcon: icon('receipt') }} />
       <Tabs.Screen name="account" options={{ title: t('tabAccount'), tabBarIcon: accountIcon }} />
     </Tabs>
   );
