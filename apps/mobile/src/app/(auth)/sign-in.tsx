@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Field, Notice, Screen, Txt } from '../../components/ui';
+import { SocialSignIn } from '../../components/SocialSignIn';
 import { useAuth } from '../../lib/auth';
 import { useI18n } from '../../lib/i18n';
 import { DEMO_MODE } from '../../lib/config';
@@ -69,6 +70,7 @@ function EmailCodeSignIn() {
         />
         {error && <Notice tone="danger">{error}</Notice>}
         <Button title={tr('Email me a code', 'M’envoyer un code')} onPress={send} loading={busy} disabled={!email.includes('@')} />
+        <SocialSignIn disabled={busy} onError={setError} />
         <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="shield-checkmark-outline" size={14} color={c.textFaint} />
           <Txt v="caption" faint>

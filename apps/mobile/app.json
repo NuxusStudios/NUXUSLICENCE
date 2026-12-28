@@ -10,7 +10,9 @@
     "ios": {
       "bundleIdentifier": "com.polispass.app",
       "supportsTablet": true,
+      "usesAppleSignIn": true,
       "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true,
         "NSFaceIDUsageDescription": "Use Face ID to unlock your digital wallet.",
         "NSCameraUsageDescription": "The camera is used to scan identity documents and verify QR codes.",
         "ITSAppUsesNonExemptEncryption": false
@@ -36,6 +38,7 @@
       "expo-router",
       "expo-secure-store",
       "expo-localization",
+      "expo-apple-authentication",
       ["expo-local-authentication", { "faceIDPermission": "Use Face ID to unlock your digital wallet." }],
       ["expo-camera", { "cameraPermission": "The camera is used to scan identity documents and verify QR codes.", "recordAudioAndroid": false }],
       ["expo-notifications", { "color": "#0B4F8A" }]

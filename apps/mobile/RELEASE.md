@@ -23,6 +23,8 @@ so they can't be run from a Claude cloud session. Run them from your own machine
 ## Prerequisites (one-time)
 
 1. **Apple Developer Program** membership (paid, US$99/yr) on your Apple ID.
+   The build also turns on Sign in with Apple for the app. The button stays hidden until
+   it is set up in Supabase (`supabase/README.md`, which lists one step left before the store).
 2. An **Expo account** (free) — https://expo.dev.
 3. `eas-cli` on your machine: `npm i -g eas-cli` (or prefix every command with `npx eas-cli@latest`).
 

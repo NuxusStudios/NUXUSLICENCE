@@ -37,3 +37,30 @@ the templates are changed. In the dashboard:
    without this.
 2. In both **Magic link or OTP** and **Confirm sign up**, put the code in the
    text: `Your Polis Pass code is {{ .Token }}`.
+
+## Sign in with Apple and Google
+
+The app asks Supabase which providers are on and shows only those buttons, so no
+new build is needed to turn them on. On iPhone, Google appears only when Apple is
+on too (App Store rule). Android has Google and email codes. Enter keys and
+secrets in the dashboards yourself; none belong in this repository.
+
+Once, for Google: Authentication → URL Configuration → add `polispass://sign-in`
+to the redirect URLs.
+
+- **Google:** in Google Cloud, create an OAuth client of type *Web application*
+  with the redirect `https://hvoqmeutczyoczleazjl.supabase.co/auth/v1/callback`.
+  Put its client ID and secret in Authentication → Providers → Google.
+- **Apple:** needs the Apple Developer Program. In Authentication → Providers →
+  Apple, add `com.polispass.app` under *Client IDs*. The iPhone app uses Apple's
+  own sheet, so no secret key is needed for signing in.
+
+Before turning either on:
+
+- Update the privacy policy, which only mentions email codes.
+- Before the App Store: Apple requires an app with Sign in with Apple to cancel
+  Apple's sign-in tokens when an account is deleted. **Not built yet.** It needs a
+  signing key from the Apple Developer account, kept on the API server.
+
+Someone who first used an email code and later picks Apple's "Hide My Email" gets
+a second, empty account, because Supabase can only match people by email address.
