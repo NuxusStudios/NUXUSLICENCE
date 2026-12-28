@@ -1,0 +1,30 @@
+Attempt 1
+Running on iPhone 17 Pro Max - iOS 26.5 - 0AA1F280-BBF7-4AF3-B47D-5C7929129639
+ > Flow ios
+Launch app "com.polispass.app" with clear state... COMPLETED
+Assert that ".*Sign in.*" is visible... COMPLETED
+Take screenshot 1-welcome... COMPLETED
+Tap on ".*Sign in.*"... COMPLETED
+Assert that ".*Forgot password.*" is visible... COMPLETED
+Take screenshot 2-sign-in... COMPLETED
+Tap on "Sign in", Below "Password", Above ".*Forgot password.*", Index: 0... COMPLETED
+Assert that ".*Good (morning|afternoon|evening).*" is visible... COMPLETED
+Take screenshot 3-home... COMPLETED
+Tap on "Documents, tab, .*"... COMPLETED
+Assert that ".*find a document.*" is visible... COMPLETED
+Take screenshot 4-documents... COMPLETED
+Tap on "Driver's licence"... COMPLETED
+Assert that ".*Show QR to verify.*" is visible... COMPLETED
+Take screenshot 5-licence... COMPLETED
+Tap on ".*Show QR to verify.*"... COMPLETED
+Assert that ".*Code refreshes in.*" is visible... COMPLETED
+Wait for animation to end within 8000 ms... COMPLETED
+Take screenshot 6-qr... COMPLETED
+Tap on "Done"... COMPLETED
+Swipe from (0%,60%) to (90%,60%) in 400 ms... COMPLETED
+Tap on "Tickets, tab, .*"... COMPLETED
+Assert that ".*Pay all.*" is visible... COMPLETED
+Take screenshot 7-tickets... COMPLETED
+Tap on "Services, tab, .*"... COMPLETED
+Assert that ".*Most used.*" is visible... COMPLETED
+Take screenshot 8-services... COMPLETED
