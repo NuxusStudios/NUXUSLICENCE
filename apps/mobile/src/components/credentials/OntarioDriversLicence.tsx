@@ -14,11 +14,12 @@
 // card must be issued and signed by MTO (ISO/IEC 18013-5 mDL).
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
-import Svg, { Defs, Ellipse, G, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, Text, View, type TextStyle } from 'react-native';
+import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { IS_PROTOTYPE } from '../../lib/config';
 import { cardDate } from '../../lib/format';
-import { fonts, radius } from '../../lib/theme';
+import { getJurisdiction } from '../../lib/credentials/templates';
+import { fonts } from '../../lib/theme';
 import type { Credential } from '../../lib/types';
 
 /** ID-1 card proportions (85.6 × 54 mm). */
@@ -29,15 +30,15 @@ const VB_H = Math.round(VB_W / CARD_RATIO); // 216
 // Ontario palette, sampled from the physical card.
 const NAVY = '#16305C';
 const NAVY_SOFT = '#3A567F';
-const LABEL = '#415C84';
 const INK = '#13294C';
-const BLUE_TOP = '#DCE8F3';
-const GREEN_BOT = '#E0EEE1';
+const BLUE_TOP = '#D3E0F4';
+const GREEN_BOT = '#CFE9DA';
 const MESH = '#2C4A74';
 // Header band (the blue strip carrying the Ontario wordmark).
-const BAND_L = '#4C73A6';
-const BAND_R = '#B9CEE6';
-const BAND_H = 27;
+const BAND_L = '#8FB0DC';
+const BAND_R = '#A9C6E8';
+const BAND_H = 41;
+const TITLE = '#2A5CA3';
 
 // ---------------------------------------------------------------------------
 // Security print: pale blue→green field with a fine diamond guilloché mesh.
@@ -59,14 +60,15 @@ function Background({ id, band = true }: { id: string; band?: boolean }) {
   return (
     <Svg style={StyleSheet.absoluteFill} viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid slice">
       <Defs>
-        <LinearGradient id={`${g}_bg`} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#EAF1F8" />
-          <Stop offset="0.5" stopColor={BLUE_TOP} />
-          <Stop offset="1" stopColor={GREEN_BOT} />
+        <LinearGradient id={`${g}_bg`} x1="0" y1="0" x2="1" y2="0.35">
+          <Stop offset="0" stopColor={BLUE_TOP} />
+          <Stop offset="0.35" stopColor={BLUE_TOP} />
+          <Stop offset="0.68" stopColor={GREEN_BOT} />
+          <Stop offset="1" stopColor={BLUE_TOP} />
         </LinearGradient>
         <LinearGradient id={`${g}_band`} x1="0" y1="0" x2="1" y2="0">
           <Stop offset="0" stopColor={BAND_L} />
-          <Stop offset="0.5" stopColor="#7C9BC6" />
+          <Stop offset="0.5" stopColor="#9CBBE2" />
           <Stop offset="1" stopColor={BAND_R} />
         </LinearGradient>
       </Defs>
@@ -84,11 +86,16 @@ function Background({ id, band = true }: { id: string; band?: boolean }) {
 }
 
 /** A trillium flower (Ontario's emblem): three petals at 120°. */
-function Trillium({ cx, cy, s, color, opacity = 1 }: { cx: number; cy: number; s: number; color: string; opacity?: number }) {
+function Trillium({ cx, cy, s, color, opacity = 1, tilt = 0 }: { cx: number; cy: number; s: number; color: string; opacity?: number; tilt?: number }) {
   return (
     <G opacity={opacity}>
       {[0, 120, 240].map((a) => (
-        <Ellipse key={a} cx={cx} cy={cy - s * 0.5} rx={s * 0.4} ry={s * 0.58} fill={color} transform={`rotate(${a} ${cx} ${cy})`} />
+        <Path
+          key={a}
+          d={`M${cx} ${cy} C${cx - s * 0.75} ${cy - s * 0.35} ${cx - s * 0.5} ${cy - s * 0.85} ${cx} ${cy - s * 1.08} C${cx + s * 0.5} ${cy - s * 0.85} ${cx + s * 0.75} ${cy - s * 0.35} ${cx} ${cy} Z`}
+          fill={color}
+          transform={`rotate(${a + tilt} ${cx} ${cy})`}
+        />
       ))}
     </G>
   );
@@ -129,54 +136,14 @@ function Portrait({ initials, w, h, faint }: { initials: string; w: number; h: n
 // Field primitive, absolutely positioned on the 343×216 canvas.
 // ---------------------------------------------------------------------------
 
-function F({
-  x,
-  y,
-  w,
-  n,
-  label,
-  value,
-  big,
-  small,
-  strong,
-}: {
-  x: number;
-  y: number;
-  w?: number;
-  n: string;
-  label?: string;
-  value: string;
-  big?: boolean;
-  small?: boolean;
-  strong?: boolean;
-}) {
-  return (
-    <View style={{ position: 'absolute', left: x, top: y, width: w }}>
-      <Text style={styles.label} numberOfLines={1}>
-        <Text style={styles.labelNo}>{n} </Text>
-        {label}
-      </Text>
-      <Text
-        style={[styles.value, big && styles.valueBig, small && styles.valueSmall, strong && styles.valueStrong]}
-        numberOfLines={value.includes('\n') ? 2 : 1}
-      >
-        {value}
-      </Text>
-    </View>
-  );
-}
-
-/** An inline field: tiny numbered label on the left, value on the same baseline. */
-function FI({ x, y, vx, n, label, value, big }: { x: number; y: number; vx: number; n: string; label: string; value: string; big?: boolean }) {
+/** A numbered micro-label with its value beside it, as printed on the card. */
+function Field({ x, y, vx, vy = y, n, label = '', value, style }: { x: number; y: number; vx: number; vy?: number; n: string; label?: string; value: string; style?: TextStyle }) {
   return (
     <>
-      <Text style={[styles.label, { position: 'absolute', left: x, top: y + (big ? 3 : 1.5), width: vx - x - 1 }]} numberOfLines={2}>
-        <Text style={styles.labelNo}>{n} </Text>
-        {label}
+      <Text style={[styles.label, { left: x, top: y }]}>
+        {n} {label}
       </Text>
-      <Text style={[big ? styles.valueBig : styles.valueInline, { position: 'absolute', left: vx, top: y }]} numberOfLines={1}>
-        {value}
-      </Text>
+      <Text style={[styles.value, { left: vx, top: vy }, style]}>{value}</Text>
     </>
   );
 }
@@ -275,54 +242,48 @@ export function OntarioLicenceFront({ credential, animated = true }: { credentia
       <Canvas width={width}>
         {/* Header band text */}
         <View style={styles.wordmark}>
-          <WordmarkTrillium size={16} color="#FFFFFF" />
+          <WordmarkTrillium size={24} color="#FFFFFF" />
           <Text style={styles.wordmarkText}>Ontario</Text>
         </View>
-        <View style={styles.titleWrap}>
-          <Text style={styles.title}>Driver&apos;s Licence</Text>
-          <Text style={styles.titleFr}>Permis de conduire</Text>
-        </View>
-        <View style={styles.onWrap}>
-          <Text style={styles.onBig}>ON</Text>
-          <Text style={styles.onCanada}>CANADA</Text>
-        </View>
+        <Text style={[styles.title, { left: 144, top: 11 }]}>{"Driver's Licence\nPermis de conduire"}</Text>
+        <Text style={[styles.on, { top: 10, fontSize: 15, lineHeight: 16 }]}>ON</Text>
+        <Text style={[styles.on, { top: 25, fontSize: 8, lineHeight: 10 }]}>CANADA</Text>
 
-        {/* Trillium security flowers bleeding behind the data (centre-right) */}
+        {/* Trilliums behind the data */}
         <Svg style={StyleSheet.absoluteFill} viewBox={`0 0 ${VB_W} ${VB_H}`} pointerEvents="none">
-          <Trillium cx={206} cy={70} s={34} color="#FFFFFF" opacity={0.55} />
-          <Trillium cx={206} cy={70} s={19} color="#F0F5FA" opacity={0.4} />
-          <Trillium cx={238} cy={52} s={14} color="#9E4E93" opacity={0.9} />
-          {/* dotted rule separating the data from the repeated-number column */}
-          <Line x1={248} y1={105} x2={248} y2={147} stroke={NAVY} strokeOpacity={0.5} strokeWidth={1.1} strokeDasharray="1.4 4.5" strokeLinecap="round" />
+          <Trillium cx={242} cy={118} s={66} color="#FFFFFF" opacity={0.7} tilt={14} />
+          <Trillium cx={314} cy={69} s={24} color="#8E3F9E" opacity={0.85} tilt={35} />
+          {[157, 168, 178, 188].map((y) => (
+            <Circle key={y} cx={211} cy={y} r={2.2} fill={INK} />
+          ))}
         </Svg>
 
-        {/* Portrait + signature + DOB (left column) */}
+        {/* Left column: portrait, signature, date of birth */}
         <View style={styles.photo}>
-          <Portrait initials={initials} w={74} h={92} />
+          <Portrait initials={initials} w={90} h={118} />
         </View>
         <Text style={styles.signature} numberOfLines={1}>
           {holder.givenNames[0]}. {holder.surname}
         </Text>
-        <F x={8} y={158} n="3" label="DOB/DDN" value={cardDate(holder.dateOfBirth)} strong />
+        <Field x={10} y={201} vx={52} vy={198} n="3" label="DOB/DDN" value={cardDate(holder.dateOfBirth)} />
 
-        {/* Field table (right of photo) */}
-        <F x={90} y={30} w={118} n="1,2" label="NAME/ NOM" value={`${holder.surname.toUpperCase()},\n${holder.givenNames.toUpperCase()}`} />
-        <F x={90} y={56} w={140} n="8" label="" value={addr} small />
-        <FI x={90} y={84} vx={126} n="4d" label="NUMBER/ NUMÉRO" value={credential.documentNumber} big />
-        <FI x={90} y={102} vx={132} n="4a" label="ISS/ DÉL." value={cardDate(credential.issuedOn)} />
-        <FI x={206} y={102} vx={242} n="4b" label="EXP/ EXP." value={cardDate(credential.expiresOn)} />
-        <FI x={90} y={116} vx={132} n="5" label="DD/ RÉF" value={credential.discriminator ?? '—'} />
-        <FI x={206} y={116} vx={248} n="16" label="HGT/ HAUT." value={`${holder.heightCm} cm`} />
-        <FI x={90} y={128} vx={132} n="15" label="SEX/ SEXE" value={holder.sex} />
-        <FI x={90} y={139} vx={132} n="9" label="CLASS/ CATÉG." value={credential.licenceClass ?? '—'} />
-        <FI x={90} y={150} vx={132} n="12" label="REST./ COND." value={rest || ''} />
+        {/* Field table */}
+        <Field x={121} y={46} vx={135} vy={54} n="1,2" label="NAME/ NOM" value={`${holder.surname},\n${holder.givenNames}`.toUpperCase()} />
+        <Field x={125} y={79} vx={135} vy={77} n="8" value={addr} />
+        <Field x={121} y={100} vx={170} n="4d" label={'NUMBER/\n     NUMÉRO'} value={credential.documentNumber.replaceAll('-', ' - ')} style={styles.valueBig} />
+        <Field x={121} y={118} vx={170} vy={115} n="4a" label="ISS/ DÉL." value={cardDate(credential.issuedOn)} />
+        <Field x={240} y={118} vx={284} vy={115} n="4b" label="EXP/ EXP." value={cardDate(credential.expiresOn)} />
+        <Field x={123} y={131} vx={170} vy={128} n="5" label="DD/ RÉF." value={credential.discriminator ?? ''} />
+        <Field x={240} y={131} vx={284} vy={128} n="16" label="HGT/ HAUT." value={`${holder.heightCm} cm`} />
+        <Field x={121} y={145} vx={170} vy={142} n="15" label="SEX/ SEXE" value={holder.sex} />
+        <Field x={123} y={158} vx={170} vy={156} n="9" label={'CLASS/\n   CATÉG.'} value={credential.licenceClass ?? ''} />
+        <Field x={121} y={180} vx={170} vy={178} n="12" label={'REST./\n     COND.'} value={rest} />
 
-        {/* Secondary (ghost) portrait + repeated number, right of the dotted rule */}
+        {/* Repeated details + secondary portrait */}
         <View style={styles.ghost}>
-          <Portrait initials={initials} w={28} h={36} faint />
+          <Portrait initials={initials} w={26} h={33} faint />
         </View>
-        <Text style={[styles.repeat, { top: 124 }]}>{credential.documentNumber}</Text>
-        <Text style={[styles.repeat, { top: 133 }]}>{cardDate(holder.dateOfBirth)}</Text>
+        <Text style={[styles.repeat, { top: 156 }]}>{`${credential.documentNumber}\n${cardDate(holder.dateOfBirth)}`}</Text>
       </Canvas>
       <Watermark />
     </View>
@@ -341,17 +302,23 @@ function hash(n: number): number {
   return ((t ^ (t >>> 16)) >>> 0) / 4294967295;
 }
 
+/** Class wording as printed on the card; other classes use the jurisdiction template. */
+const CLASS_G: [string, string] = [
+  'Automobile/combin. (max. 11,000 kg), towed vehicle (max. 4600 kg)',
+  'Automobiles/ensembles de véhicules (11000 kg max.), véhicule remorqué ne dépassant pas 4600 kg',
+];
+
 /** A decorative PDF417-like block. Encodes nothing — purely visual for the specimen. */
 function Pdf417({ x, y, w, h, seed }: { x: number; y: number; w: number; h: number; seed: number }) {
-  const rows = 26;
-  const cols = 18;
+  const rows = 18;
+  const cols = 150;
   const cw = w / cols;
   const rh = h / rows;
   const rects: ReactNode[] = [];
   for (let r = 0; r < rows; r++) {
     for (let col = 0; col < cols; col++) {
       if (hash(seed + r * 101 + col * 7) > 0.5) {
-        rects.push(<Rect key={`${r}-${col}`} x={x + col * cw} y={y + r * rh} width={cw * 0.9} height={rh * 0.9} fill="#1A1A1A" />);
+        rects.push(<Rect key={`${r}-${col}`} x={x + col * cw} y={y + r * rh} width={cw} height={rh} fill="#1A1A1A" />);
       }
     }
   }
@@ -375,7 +342,15 @@ function Barcode1D({ x, y, w, h, seed }: { x: number; y: number; w: number; h: n
 export function OntarioLicenceBack({ credential }: { credential: Credential }) {
   const [width, setWidth] = useState(0);
   const seed = useMemo(() => Array.from(credential.id).reduce((a, ch) => a + ch.charCodeAt(0), 7), [credential.id]);
-  const control = credential.controlNumber ?? credential.discriminator ?? '';
+  const profile = getJurisdiction('ON');
+  const classes = (credential.licenceClass ?? '').split(/[,\s]+/).filter(Boolean);
+  const classText = classes.flatMap((c) => (c === 'G' ? CLASS_G : (profile.licenceClasses[c] ?? [c]))).join('\n');
+  const restText = (credential.conditions ?? [])
+    .flatMap((c) => {
+      const code = c.split(' ')[0]!;
+      return profile.conditions[code] ?? [c];
+    })
+    .join('\n');
 
   return (
     <View
@@ -387,34 +362,22 @@ export function OntarioLicenceBack({ credential }: { credential: Credential }) {
       <Background id={`${credential.id}_b`} band={false} />
       <Canvas width={width}>
         <Svg style={StyleSheet.absoluteFill} viewBox={`0 0 ${VB_W} ${VB_H}`} pointerEvents="none">
-          {/* Trillium security flower, centre-right */}
-          <Trillium cx={210} cy={92} s={48} color="#FFFFFF" opacity={0.48} />
-          {/* 2D + 1D barcodes (decorative) */}
-          <Pdf417 x={14} y={28} w={86} h={150} seed={seed} />
-          <Barcode1D x={14} y={186} w={86} h={16} seed={seed + 3} />
+          <Trillium cx={98} cy={104} s={76} color="#FFFFFF" opacity={0.7} tilt={-25} />
+          <Line x1={14} y1={75} x2={200} y2={75} stroke={INK} strokeOpacity={0.6} strokeWidth={0.6} />
+          <Rect x={264} y={73} width={79} height={19} fill="#FFFFFF" fillOpacity={0.6} />
+          {/* White barcode panel. Both barcodes are decorative and encode nothing. */}
+          <Path d={`M0 135 H229 V157 H${VB_W} V${VB_H} H0 Z`} fill="#FBFCFD" />
+          <Barcode1D x={17} y={141} w={183} h={16} seed={seed + 3} />
+          <Pdf417 x={17} y={162} w={312} h={42} seed={seed} />
         </Svg>
 
-        <Text style={[styles.backCtrl, { left: 14, top: 204 }]}>*{(seed * 7).toString().slice(0, 7)}*</Text>
-
-        {/* Class 9 description */}
-        <View style={{ position: 'absolute', left: 116, top: 30, width: 150 }}>
-          <Text style={styles.label}>
-            <Text style={styles.labelNo}>9 </Text>CLASS/ CATÉGORIE
-          </Text>
-          <Text style={styles.backClass}>
-            Automobile/combin. (max. 11,000 kg), (towed vehicle (max. 4600 kg)
-          </Text>
-          <Text style={styles.backClassFr}>
-            Automobiles/assembles de véhicules (11000 kg max.), véhicule remorqué ne dépassant pas 4600 kg
-          </Text>
-        </View>
-
-        {/* Vertical labels on the right edge */}
-        <Text style={[styles.vertical, { top: 94, left: 248 }]}>12 RESTRICTIONS/ CONDITIONS</Text>
-        <Text style={[styles.vertical, { top: 120, left: 322, color: NAVY }]}>ServiceOntario.ca</Text>
-
-        {/* Control number bottom-right */}
-        <Text style={[styles.backCtrl, { right: 12, top: 196, left: undefined }]}>{control || credential.documentNumber}</Text>
+        <Text style={[styles.service, { left: 213, top: 37 }]}>ServiceOntario.ca</Text>
+        <Text style={[styles.label, { left: 13, top: 78 }]}>9 CLASS/ CATÉGORIE</Text>
+        <Text style={[styles.backText, { left: 18, top: 86, width: 136 }]}>{classText}</Text>
+        <Text style={[styles.label, { left: 150, top: 78 }]}>12 RESTRICTIONS/ CONDITIONS</Text>
+        <Text style={[styles.backText, { left: 160, top: 86, width: 92 }]}>{restText}</Text>
+        <Text style={[styles.backCtrl, { left: 273, top: 76 }]}>{credential.controlNumber ?? credential.discriminator ?? ''}</Text>
+        <Text style={[styles.backCtrl, { left: 261, top: 141, fontSize: 8, letterSpacing: 0 }]}>*0000000*</Text>
       </Canvas>
       <Watermark />
     </View>
@@ -422,30 +385,21 @@ export function OntarioLicenceBack({ credential }: { credential: Credential }) {
 }
 
 const styles = StyleSheet.create({
-  card: { width: '100%', borderRadius: radius.lg, overflow: 'hidden', backgroundColor: BLUE_TOP, borderWidth: 1, borderColor: 'rgba(22,48,92,0.25)', boxShadow: '0px 14px 30px rgba(6, 14, 28, 0.22)' },
-  wordmark: { position: 'absolute', left: 8, top: 5, flexDirection: 'row', alignItems: 'center', gap: 3 },
-  wordmarkText: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: 15, letterSpacing: -0.3, fontStyle: 'italic' },
-  titleWrap: { position: 'absolute', left: 104, top: 4, width: 150, alignItems: 'center' },
-  title: { color: NAVY, fontFamily: fonts.bold, fontSize: 11.5, letterSpacing: -0.1 },
-  titleFr: { color: NAVY, fontFamily: fonts.bold, fontStyle: 'italic', fontSize: 9, marginTop: 0.5 },
-  onWrap: { position: 'absolute', right: 10, top: 3, alignItems: 'flex-end' },
-  onBig: { color: NAVY, fontFamily: fonts.bold, fontSize: 14, letterSpacing: 0.5 },
-  onCanada: { color: NAVY, fontFamily: fonts.semibold, fontSize: 6, letterSpacing: 0.6, marginTop: -1 },
-  photo: { position: 'absolute', left: 9, top: 31, width: 74, height: 92, borderRadius: 2, overflow: 'hidden', borderWidth: 0.5, borderColor: 'rgba(22,48,92,0.3)' },
-  signature: { position: 'absolute', left: 11, top: 130, width: 72, color: '#1b2b45', fontFamily: fonts.medium, fontStyle: 'italic', fontSize: 11, transform: [{ rotate: '-3deg' }] },
-  label: { color: LABEL, fontFamily: fonts.semibold, fontSize: 6, letterSpacing: 0.2, lineHeight: 6.8 },
-  labelNo: { color: NAVY, fontFamily: fonts.bold, fontSize: 6 },
-  value: { color: INK, fontFamily: fonts.semibold, fontSize: 10.5, lineHeight: 10 },
-  valueBig: { color: INK, fontFamily: fonts.bold, fontSize: 12, letterSpacing: 0.2 },
-  valueInline: { color: INK, fontFamily: fonts.semibold, fontSize: 10 },
-  valueSmall: { color: INK, fontSize: 8, lineHeight: 9, fontFamily: fonts.medium },
-  valueStrong: { fontFamily: fonts.bold, fontSize: 12 },
-  ghost: { position: 'absolute', right: 8, top: 116, width: 28, height: 36, borderRadius: 2, overflow: 'hidden', opacity: 0.85 },
-  repeat: { position: 'absolute', left: 252, color: NAVY_SOFT, fontFamily: fonts.mono, fontSize: 6.8 },
-  backClass: { color: INK, fontFamily: fonts.semibold, fontSize: 8, lineHeight: 10.5, marginTop: 3 },
-  backClassFr: { color: NAVY_SOFT, fontFamily: fonts.medium, fontSize: 7, lineHeight: 9.5, marginTop: 2 },
-  vertical: { position: 'absolute', color: NAVY_SOFT, fontFamily: fonts.semibold, fontSize: 7, transform: [{ rotate: '90deg' }], transformOrigin: 'left top', width: 120 },
-  backCtrl: { position: 'absolute', color: NAVY, fontFamily: fonts.mono, fontSize: 9, letterSpacing: 1 },
+  card: { width: '100%', borderRadius: 14, overflow: 'hidden', backgroundColor: BLUE_TOP, borderWidth: 1, borderColor: 'rgba(22,48,92,0.25)', boxShadow: '0px 14px 30px rgba(6, 14, 28, 0.22)' },
+  wordmark: { position: 'absolute', left: 26, top: 8, flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
+  wordmarkText: { color: '#FFFFFF', fontFamily: fonts.medium, fontSize: 17, lineHeight: 20, letterSpacing: -0.4 },
+  title: { position: 'absolute', color: TITLE, fontFamily: fonts.bold, fontSize: 11.5, lineHeight: 12.5 },
+  on: { position: 'absolute', left: 262, width: 60, textAlign: 'center', color: TITLE, fontFamily: fonts.bold },
+  photo: { position: 'absolute', left: 20, top: 50, width: 90, height: 118, borderRadius: 2, overflow: 'hidden' },
+  signature: { position: 'absolute', left: 26, top: 174, width: 90, color: INK, fontFamily: fonts.medium, fontStyle: 'italic', fontSize: 14, transform: [{ rotate: '-5deg' }] },
+  label: { position: 'absolute', color: TITLE, fontFamily: fonts.medium, fontSize: 5.8, lineHeight: 6.6 },
+  value: { position: 'absolute', color: INK, fontFamily: fonts.bold, fontSize: 9, lineHeight: 11 },
+  valueBig: { fontSize: 12.5, lineHeight: 14 },
+  ghost: { position: 'absolute', left: 304, top: 152, width: 26, height: 33, borderRadius: 13, overflow: 'hidden', opacity: 0.7 },
+  repeat: { position: 'absolute', left: 224, width: 78, textAlign: 'center', color: NAVY_SOFT, fontFamily: fonts.medium, fontSize: 7, lineHeight: 8.5 },
+  backText: { position: 'absolute', color: INK, fontFamily: fonts.semibold, fontSize: 5, lineHeight: 6 },
+  service: { position: 'absolute', color: '#46546A', fontFamily: fonts.medium, fontSize: 13, lineHeight: 17 },
+  backCtrl: { position: 'absolute', color: INK, fontFamily: fonts.mono, fontSize: 9.5, lineHeight: 13, letterSpacing: 0.6 },
   watermarkWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   watermark: { color: 'rgba(197, 48, 36, 0.4)', fontFamily: fonts.extrabold, fontSize: 20, letterSpacing: 4, transform: [{ rotate: '-16deg' }] },
 });
