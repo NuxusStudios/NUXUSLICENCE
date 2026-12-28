@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "SEED_DEMO_DATA=true EXPOSE_DEV_CODES=true CORS_ORIGINS=* INTEGRATION_API_KEY=dev-camera-integration-key tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:db": "bash test/with-postgres.sh"
   },
   "dependencies": {
     "@fastify/cors": "^11.3.0",

@@ -25,7 +25,7 @@
 ## Gaps to close before the test
 
 - [ ] Signing key in HSM/KMS (currently in-process outside prod config).
-- [ ] Rate limiting + lockout on `/v1/auth/login`, `/v1/auth/otp`, PIN attempts.
+- [x] Rate limiting + lockout on `/v1/auth/login`, `/v1/auth/otp`, PIN attempts (`apps/api/test/security.test.ts`).
 - [ ] WAF + bot protection in front of auth and camera ingest.
 - [ ] Secrets from a managed store, not env; rotation runbook.
 - [ ] CSP / security headers on any web surface; certificate pinning in the app.

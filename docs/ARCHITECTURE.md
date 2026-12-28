@@ -54,7 +54,7 @@ Licence number + DOB are matched against the registry, with a single error for "
 | Integration auth | Shared API key, timing-safe compare | mTLS + allow-listed IPs |
 | Lost phone | `POST /v1/me/revoke-wallet` invalidates all earlier QR codes | Plus remote session kill and device de-registration |
 | Passwords | scrypt | Prefer passkeys |
-| Rate limiting | — | `@fastify/rate-limit` on auth, verify, register |
+| Rate limiting | per address (`@fastify/rate-limit`) and per account lockouts (`attempts.ts`) | shared store (Redis) + WAF |
 
 ## What is real vs. simulated
 
@@ -65,8 +65,8 @@ Licence number + DOB are matched against the registry, with a single error for "
 | Camera event → owner matching → fine → inbox | Payment processor (`demoPaymentProvider` approves everything except `tok_decline`) |
 | Overdue logic, renewal blocking, dispute workflow | Apple Pay / Google Pay sheets (buttons send a demo token) |
 | Push token registration + deep links | Evidence images (placeholders) |
-| EN/FR UI, biometric lock, secure storage | Persistence: in-memory `Store` (swap for Postgres) |
+| EN/FR UI, biometric lock, secure storage | Persistence: Supabase Postgres, one server process |
 
-## Replacing the in-memory store
+## Storage
 
-`apps/api/src/store.ts` exposes collection maps plus query helpers, and route handlers only use those. Implement the same helpers on Postgres (suggested tables: `accounts`, `fines`, `payments`, `inbox_messages`, `service_requests`, `signatures`, `access_log`, `camera_events`). Registry data should be **read through** an adapter, not copied.
+`apps/api/src/store.ts` holds the working copy in memory; `db.ts` loads it from Supabase Postgres on boot and saves every change before answering the request that made it. Without `DATABASE_URL` (local demo) nothing outlives the process. One server process only; see `PRODUCTION-BACKEND.md`. In a commissioned deployment, registry data should be **read through** an adapter, not copied.

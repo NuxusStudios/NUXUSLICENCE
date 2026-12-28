@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+
 function env(name: string, fallback: string): string {
   return process.env[name] ?? fallback;
 }
@@ -34,31 +36,62 @@ function parseCameraPartners(raw?: string): CameraPartner[] {
   });
 }
 
-function secret(name: string, devFallback: string): string {
+/** Names of secrets that were not set, so server.ts can say so at startup. */
+export const missingSecrets: string[] = [];
+
+/**
+ * A secret from the environment. There is deliberately no default value in the
+ * code: anything written here is public. When unset, a random value is made up
+ * for this run, which keeps the server safe but signs everyone out on restart
+ * and rejects every partner push. In production it must be set.
+ */
+function secret(name: string): string {
   const value = process.env[name];
-  if (value) return value;
+  if (value) {
+    if (value.length < 24 && isProduction) throw new Error(`${name} is too short: use at least 24 random characters`);
+    return value;
+  }
   if (isProduction) throw new Error(`${name} must be set in production`);
-  return devFallback;
+  missingSecrets.push(name);
+  return randomBytes(32).toString('base64url');
 }
+
+/** PEM keys often lose their line breaks in hosting dashboards; accept "\\n" too. */
+const pem = (name: string) => process.env[name]?.replace(/\\n/g, '\n');
 
 export const config = {
   port: Number(env('PORT', '4000')),
   host: env('HOST', '0.0.0.0'),
   issuer: env('ISSUER', 'https://api.polispass.com'),
-  sessionSecret: secret('SESSION_SECRET', 'dev-only-session-secret-change-me-0123456789'),
+  sessionSecret: secret('SESSION_SECRET'),
   accessTokenTtl: env('ACCESS_TOKEN_TTL', '30m'),
   /** Shared key presented by upstream enforcement systems (camera processing centre). */
-  integrationApiKey: secret('INTEGRATION_API_KEY', 'dev-camera-integration-key'),
+  integrationApiKey: secret('INTEGRATION_API_KEY'),
   /** PEM-encoded ES256 keys; when absent an ephemeral key pair is generated (dev only). */
-  signingKeyPem: process.env.SIGNING_PRIVATE_KEY_PEM,
-  signingPublicKeyPem: process.env.SIGNING_PUBLIC_KEY_PEM,
+  signingKeyPem: pem('SIGNING_PRIVATE_KEY_PEM'),
+  signingPublicKeyPem: pem('SIGNING_PUBLIC_KEY_PEM'),
   presentationTtlSeconds: Number(env('PRESENTATION_TTL_SECONDS', '90')),
   /** Days a ticket holder has to respond before the notice goes overdue. */
   fineResponseDays: Number(env('FINE_RESPONSE_DAYS', '15')),
-  seedDemoData: env('SEED_DEMO_DATA', isProduction ? 'false' : 'true') === 'true',
+  /** Fill the server with made-up people and the public demo password. Off unless asked for: `npm run dev` turns it on. */
+  seedDemoData: env('SEED_DEMO_DATA', 'false') === 'true',
   homeJurisdiction: env('HOME_JURISDICTION', 'ON'),
-  /** One-time codes are returned in API responses outside production (no SMS gateway in dev). */
-  exposeDevCodes: !isProduction,
+  /** Return one-time codes in API responses (no SMS gateway in dev). Anyone could reset any password, so never on a public server. */
+  exposeDevCodes: !isProduction && env('EXPOSE_DEV_CODES', 'false') === 'true',
+
+  /** Websites allowed to call the API from a browser. The phone app is not affected. '*' allows any (local development). */
+  corsOrigins: env('CORS_ORIGINS', 'https://polispass.com,https://www.polispass.com,https://app.polispass.com').split(',').map((o) => o.trim()),
+  /**
+   * How many proxies sit in front of the server. Decides which address in
+   * X-Forwarded-For is the caller: too low and everyone shares one rate limit,
+   * too high and callers can fake their address.
+   */
+  trustProxyHops: Number(env('TRUST_PROXY_HOPS', '0')),
+  rateLimit: {
+    /** Requests a minute from one address, overall and for sign-in, codes and password resets. */
+    perMinute: Number(env('RATE_LIMIT_PER_MINUTE', '300')),
+    authPerMinute: Number(env('RATE_LIMIT_AUTH_PER_MINUTE', '20')),
+  },
 
   /** Automatic licence-status checking (MTO driver record). */
   licenceStatus: {
@@ -137,9 +170,9 @@ export const config = {
   dataDir: process.env.DATA_DIR,
 
   /**
-   * Postgres (Supabase) connection string. When set, the API hydrates its core
-   * entities from the database on boot instead of the demo seed. Use the
-   * session pooler URL (IPv4) for a long-running server.
+   * Postgres (Supabase) connection string. When set, everything is loaded from
+   * and saved to the database, and residents sign in with an email code only.
+   * Use the session pooler URL (IPv4) for a long-running server.
    */
   databaseUrl: process.env.DATABASE_URL,
 

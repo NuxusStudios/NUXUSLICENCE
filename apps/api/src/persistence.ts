@@ -9,10 +9,8 @@ import { Store } from './store.js';
  * mutating request, periodically, and on shutdown, and restores it on boot.
  *
  * This gives durability across restarts for a single instance — enough for a
- * pilot / demo deployment. Horizontal scaling or high write volume needs the
- * relational migration the Store interface already anticipates (one table per
- * collection, keyed by id); see docs/PRODUCTION-BACKEND.md. Route handlers do
- * not change either way.
+ * local demo. Deployments use Postgres instead (db.ts); see
+ * docs/PRODUCTION-BACKEND.md.
  */
 
 const MAP_FIELDS = [
@@ -98,14 +96,8 @@ export async function attachPersistence(app: FastifyInstance, store: Store, data
     if (dirty) void save();
   }, intervalMs);
   timer.unref?.();
-
-  const flush = () => {
-    void save();
-  };
   app.addHook('onClose', async () => {
     clearInterval(timer);
     await save();
   });
-  process.once('SIGINT', flush);
-  process.once('SIGTERM', flush);
 }

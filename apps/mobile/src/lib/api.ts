@@ -70,7 +70,13 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     throw new ApiError(0, 'network', `Can't reach the server at ${API_URL}.`);
   }
   const text = await res.text();
-  const data = text ? JSON.parse(text) : undefined;
+  let data;
+  try {
+    data = text ? JSON.parse(text) : undefined;
+  } catch {
+    // Not from our API: a hosting error page, for example.
+    throw new ApiError(res.status, 'bad_response', 'The server is not available right now. Try again in a moment.');
+  }
   if (!res.ok) {
     if (res.status === 401 && accessToken) onUnauthorized?.();
     throw new ApiError(res.status, data?.error ?? 'error', data?.message ?? `Request failed (${res.status})`);
@@ -101,6 +107,8 @@ export const api = {
     otpId?: string;
     otpCode?: string;
   }) => request<{ accessToken: string }>('POST', '/v1/auth/register', body),
+  /** Link the signed-in email-code account to the resident's record. */
+  link: (body: { licenceNumber: string; dateOfBirth: string; idvSessionId: string; language: 'en' | 'fr'; pin: string }) => request<{ ok: true }>('POST', '/v1/auth/link', body),
   sendOtp: (phone: string) => request<{ otpId: string; devCode?: string }>('POST', '/v1/auth/otp', { phone }),
   resetStart: (identifier: string) => request<{ resetId: string; phoneHint: string }>('POST', '/v1/auth/password-reset/start', { identifier }),
   resetPhone: (id: string, phone: string) => request<{ sent: true; devCode?: string }>('POST', `/v1/auth/password-reset/${id}/phone`, { phone }),
@@ -118,6 +126,7 @@ export const api = {
 
   me: () => request<Me>('GET', '/v1/me'),
   updateMe: (body: { language?: 'en' | 'fr'; phone?: string }) => request<{ ok: true }>('PATCH', '/v1/me', body),
+  deleteAccount: (pin?: string) => request<{ ok: true }>('DELETE', '/v1/me', { pin }),
   registerPushToken: (token: string) => request<{ ok: true }>('POST', '/v1/me/push-tokens', { token }),
   accessLog: () => request<AccessLogEntry[]>('GET', '/v1/me/access-log'),
   revokeWallet: () => request<{ ok: true }>('POST', '/v1/me/revoke-wallet', {}),

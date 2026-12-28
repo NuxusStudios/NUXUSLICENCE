@@ -67,7 +67,11 @@ function RootNavigator() {
         <Stack.Screen name="appearance" options={{ title: tr('Appearance', 'Apparence') }} />
         <Stack.Screen name="notifications" options={{ title: tr('Notifications', 'Notifications') }} />
         <Stack.Screen name="security/password" options={{ title: tr('Change password', 'Changer le mot de passe') }} />
+        <Stack.Screen name="security/delete" options={{ title: tr('Delete account', 'Supprimer le compte') }} />
         <Stack.Screen name="security/pin" options={{ title: tr('Digital ID PIN', 'NIP d’identité numérique') }} />
+      </Stack.Protected>
+      <Stack.Protected guard={status === 'setup'}>
+        <Stack.Screen name="setup" options={{ title: tr('Set up your account', 'Configurez votre compte') }} />
       </Stack.Protected>
       <Stack.Protected guard={status === 'signedOut'}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />

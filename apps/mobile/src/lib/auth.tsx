@@ -14,7 +14,8 @@ const RELOCK_AFTER_MS = 60_000;
 /** When on, the session comes from Supabase Auth (email code) instead of the API token. */
 const supabaseMode = USE_SUPABASE_AUTH && !!supabase;
 
-type Status = 'loading' | 'signedOut' | 'locked' | 'signedIn';
+/** `setup`: signed in with an email code, but not yet linked to a person. */
+type Status = 'loading' | 'signedOut' | 'locked' | 'setup' | 'signedIn';
 
 interface Auth {
   status: Status;
@@ -26,6 +27,8 @@ interface Auth {
   verifyEmailCode: (email: string, code: string) => Promise<void>;
   /** Whether email-code sign-in is the active method. */
   emailCodeMode: boolean;
+  /** Identity setup finished: open the wallet. */
+  finishSetup: () => void;
   completeRegistration: (accessToken: string) => Promise<void>;
   signOut: () => Promise<void>;
   unlock: () => Promise<boolean>;
@@ -37,6 +40,17 @@ const Ctx = createContext<Auth | null>(null);
 async function biometricsAvailable(): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   return (await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync());
+}
+
+/** Where a signed-in email-code resident goes: the wallet, or identity setup first. */
+async function destination(): Promise<Status> {
+  try {
+    await api.me();
+  } catch (e) {
+    if ((e as { code?: string }).code === 'registration_required') return 'setup';
+    // Offline or a server problem: open the app; its screens show the error with a retry.
+  }
+  return 'signedIn';
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -65,7 +79,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { data } = supabase.auth.onAuthStateChange((event, session) => {
           setAccessToken(session?.access_token ?? null);
           if (!session) return setStatus('signedOut');
-          setStatus(event === 'INITIAL_SESSION' && lockOn ? 'locked' : 'signedIn');
+          if (event === 'INITIAL_SESSION' && lockOn) return setStatus('locked');
+          // Other events (a refreshed token, a tab regaining focus) must not
+          // unlock a locked app or move someone who is already in.
+          if (event !== 'INITIAL_SESSION' && event !== 'SIGNED_IN') return;
+          void destination().then((to) => setStatus((s) => (s === 'loading' || s === 'signedOut' ? to : s)));
         });
         cleanup = () => data.subscription.unsubscribe();
         return;
@@ -120,7 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const unlock = useCallback(async () => {
     const result = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock Polis Pass' });
-    if (result.success) setStatus('signedIn');
+    if (result.success) setStatus(supabaseMode ? await destination() : 'signedIn');
     return result.success;
   }, []);
 
@@ -142,6 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sendEmailCode,
       verifyEmailCode,
       emailCodeMode: supabaseMode,
+      finishSetup: () => setStatus('signedIn'),
       completeRegistration: persistSession,
       signOut,
       unlock,

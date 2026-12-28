@@ -1,16 +1,34 @@
 # Production backend plan
 
-Status: **plan** — the current API runs on an in-memory `Store` with optional
-snapshot persistence (`DATA_DIR`). This is enough for a single-instance pilot or
-a pitch demo. Going to real production (multiple instances, real data volumes,
-SLAs) means the steps below. Route handlers never touch storage directly — they
-only call `Store` methods — so the swap is contained to one layer.
+Status: **pilot-ready, one server**. With `DATABASE_URL` set, everything is
+loaded from Supabase Postgres on boot and every change is saved before the
+request that made it is answered (`apps/api/src/db.ts`). Rate limits, account
+lockouts, security headers and a readiness probe are in place. Real production
+(several servers, real data volumes, SLAs) still means the open steps below.
+
+> **Run exactly one API process.** The working copy is in memory; two processes
+> would overwrite each other's changes. Step 1 lifts this limit.
+
+## Running the pilot server
+
+Settings are listed in `apps/api/.env.example`. Only `DATABASE_URL` is needed to
+start; without the other secrets the server makes up random ones at each boot,
+which is safe but means signatures can't be checked after a restart and partner
+pushes are refused.
+
+- `/health` answers as long as the process runs. `/ready` returns 503 when the
+  database is unreachable or changes are waiting to be saved.
+- With a database, residents sign in with an email code; password sign-in is off.
+- Until `IDENTITY_PROVIDER=vendor`, only the made-up resident can be linked, and
+  each tester gets a private copy. Real records in `people` are never matched.
+- After deploying, check `TRUST_PROXY_HOPS`: with the wrong number, rate limits
+  either hit everyone together or can be dodged.
+- Tests against a throwaway Postgres 16: `npm run test:db`.
 
 ## 1. Relational store
 
-Replace `Store` (Maps) with a Postgres-backed implementation of the same method
-surface. One table per collection, keyed by `id`, plus the lookup indexes the
-`findBy*` / `*For` helpers imply:
+The tables exist (`supabase/migrations`). What is left is to read from them per
+request instead of from memory, so that several servers can run. Lookups needed:
 
 | Collection | Key indexes |
 |---|---|
@@ -41,14 +59,14 @@ fines) to avoid a wide migration up front; normalize later if query needs grow.
   per-instance state once the store is Postgres.
 - Move the in-process schedulers (`sweepLicenceStatuses`, `sweepPOACaseStatuses`,
   camera-event prune) to a dedicated worker / cron so sweeps don't run N times.
-- Rate limiting + a WAF in front of `/v1/auth/*` and the camera ingest endpoint.
+- Rate limits and lockouts are kept in memory; move them to a shared store (Redis),
+  and put a WAF in front.
 
 ## 4. Observability & ops
 
 - Structured logs (already pino via Fastify) shipped to a log store; never log
   secrets, tokens, PINs, or raw PII.
 - Metrics (request latency, provider error rates, sweep outcomes) + alerting.
-- Health/readiness probes (`/health` exists; add readiness that checks the DB).
 - Backups: automated Postgres PITR; test restores.
 
 ## 5. Data lifecycle
@@ -56,12 +74,12 @@ fines) to avoid a wide migration up front; normalize later if query needs grow.
 - Enforce retention: unmatched camera events already purge on a timer; add the
   same for OTPs, password resets, and access-log entries past their window.
 - Honour deletion/revocation: `walletRevokedAt` + `revokedPresentationIds` already
-  gate presentations; wire account deletion to a documented erasure job (see the
-  Privacy Impact Assessment).
+  gate presentations. `DELETE /v1/me` erases an account, its sign-in and its records
+  at once and keeps payment receipts without the account.
 
 ## 6. CI/CD
 
-- `npm test` (94 API tests) + typecheck + lint gate every PR.
+- `npm test`, `npm run test:db` + typecheck + lint gate every PR.
 - Migrations run as a pipeline step; app refuses to boot on a schema mismatch.
 - EAS build/submit for the app (see `eas.json`, `APP-STORE-RELEASE.md`).
 

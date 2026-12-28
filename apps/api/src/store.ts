@@ -87,6 +87,28 @@ export class Store {
     return undefined;
   }
 
+  /**
+   * Erase an account and what it owned. Payments stay: receipts must be kept.
+   * A made-up resident goes too; a real person's record and tickets belong to
+   * the registry and stay.
+   */
+  removeAccount(id: string): void {
+    const account = this.accounts.get(id);
+    if (!account) return;
+    for (const map of [this.inbox, this.serviceRequests, this.signatures, this.accessLog, this.appointments, this.consents, this.cards]) {
+      for (const [key, record] of map as Map<string, { accountId: string }>) if (record.accountId === id) map.delete(key);
+    }
+    this.feedback = this.feedback.map((f) => (f.accountId === id ? { ...f, accountId: undefined } : f));
+    this.preferences.delete(id);
+    this.walletRevokedAt.delete(id);
+    this.accounts.delete(id);
+    if (!this.people.get(account.personId)?.isDemo) return;
+    this.people.delete(account.personId);
+    for (const [key, v] of this.vehicles) if (v.ownerPersonId === account.personId) this.vehicles.delete(key);
+    for (const [key, c] of this.credentials) if (c.personId === account.personId) this.credentials.delete(key);
+    for (const [key, f] of this.fines) if (f.personId === account.personId) this.fines.delete(key);
+  }
+
   credentialsFor(personId: string): Credential[] {
     return [...this.credentials.values()].filter((c) => c.personId === personId);
   }

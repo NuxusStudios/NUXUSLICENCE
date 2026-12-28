@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { hashPassword, newId, referenceNumber } from './crypto.js';
 import { defaultPreferences, sampleAppointment, sampleConsents, sampleRequests } from './shared/platform.js';
 import { parkingTimeline } from './shared/parking.js';
@@ -19,27 +20,34 @@ export const DEMO_PEOPLE = {
 
 export const DEMO_PLATES = { alexCar: 'CVPS 123', alexBike: '7AB12', samCar: 'DEMO 456' };
 
-export async function seed(store: Store): Promise<void> {
-  const now = new Date();
-  const iso = (offsetDays: number) => addDays(now.toISOString(), offsetDays);
+const isoFrom = (now: Date) => (offsetDays: number) => addDays(now.toISOString(), offsetDays);
 
-  // --- Registry: Alex (has an app account) ----------------------------------
+/**
+ * Alex, the made-up resident: documents, vehicles, tickets, requests, a visit,
+ * payments and messages, owned by `account`. `id` turns a fixed name into the
+ * record's id, so testers can each have their own copy. Returns the person id.
+ */
+function addAlex(store: Store, account: Account, id: (name: string) => string, plates: { car: string; bike: string }): string {
+  const now = new Date();
+  const iso = isoFrom(now);
+
   const alex = {
-    id: 'per_alex',
+    id: id('per_alex'),
     licenceNumber: DEMO_PEOPLE.alex.licenceNumber,
     givenNames: 'Alex Jordan',
     surname: 'Tremblay',
     dateOfBirth: DEMO_PEOPLE.alex.dateOfBirth,
     sex: 'X' as const,
     heightCm: 175,
+    isDemo: true,
     address: { line1: '100 Example Street', line2: 'Unit 4', city: 'Toronto', province: 'ON', postalCode: 'M5V 0A1' },
   };
   store.people.set(alex.id, alex);
 
-  store.vehicles.set('veh_alex_car', {
-    id: 'veh_alex_car',
+  store.vehicles.set(id('veh_alex_car'), {
+    id: id('veh_alex_car'),
     ownerPersonId: alex.id,
-    plate: DEMO_PLATES.alexCar,
+    plate: plates.car,
     jurisdiction: 'ON',
     vin: '1HGCV1F30LA000001',
     make: 'Honda',
@@ -50,10 +58,10 @@ export async function seed(store: Store): Promise<void> {
     plateValidationExpires: iso(24).slice(0, 10),
     insurance: { provider: 'Example Mutual', policyNumber: 'EM-55120-88', expiresOn: iso(140).slice(0, 10) },
   });
-  store.vehicles.set('veh_alex_bike', {
-    id: 'veh_alex_bike',
+  store.vehicles.set(id('veh_alex_bike'), {
+    id: id('veh_alex_bike'),
     ownerPersonId: alex.id,
-    plate: DEMO_PLATES.alexBike,
+    plate: plates.bike,
     jurisdiction: 'ON',
     vin: 'JYARN23E09A000002',
     make: 'Yamaha',
@@ -65,8 +73,8 @@ export async function seed(store: Store): Promise<void> {
     insurance: { provider: 'Example Mutual', policyNumber: 'EM-55120-91', expiresOn: iso(140).slice(0, 10) },
   });
 
-  store.credentials.set('cred_alex_dl', {
-    id: 'cred_alex_dl',
+  store.credentials.set(id('cred_alex_dl'), {
+    id: id('cred_alex_dl'),
     personId: alex.id,
     type: 'driver_licence',
     documentNumber: alex.licenceNumber,
@@ -78,8 +86,8 @@ export async function seed(store: Store): Promise<void> {
     controlNumber: 'CP0041977',
     conditions: ['X — corrective lenses'],
   });
-  store.credentials.set('cred_alex_hc', {
-    id: 'cred_alex_hc',
+  store.credentials.set(id('cred_alex_hc'), {
+    id: id('cred_alex_hc'),
     personId: alex.id,
     type: 'health_card',
     documentNumber: '9876-543-210-XY',
@@ -88,58 +96,44 @@ export async function seed(store: Store): Promise<void> {
     expiresOn: '2026-11-14',
     status: 'valid',
   });
-  store.credentials.set('cred_alex_vp_car', {
-    id: 'cred_alex_vp_car',
+  store.credentials.set(id('cred_alex_vp_car'), {
+    id: id('cred_alex_vp_car'),
     personId: alex.id,
     type: 'vehicle_permit',
     documentNumber: 'VP-21-0045521',
     issuedOn: '2021-08-02',
     expiresOn: iso(24).slice(0, 10),
     status: 'valid',
-    vehicleId: 'veh_alex_car',
+    vehicleId: id('veh_alex_car'),
   });
-  store.credentials.set('cred_alex_vp_bike', {
-    id: 'cred_alex_vp_bike',
+  store.credentials.set(id('cred_alex_vp_bike'), {
+    id: id('cred_alex_vp_bike'),
     personId: alex.id,
     type: 'vehicle_permit',
     documentNumber: 'VP-19-0099310',
     issuedOn: '2019-04-20',
     expiresOn: iso(210).slice(0, 10),
     status: 'valid',
-    vehicleId: 'veh_alex_bike',
+    vehicleId: id('veh_alex_bike'),
   });
 
-  const account: Account = {
-    id: 'acc_alex',
-    personId: alex.id,
-    email: DEMO_EMAIL,
-    phone: '+1 416 555 0100',
-    passwordHash: await hashPassword(DEMO_PASSWORD),
-    pinHash: await hashPassword(DEMO_PIN),
-    language: 'en',
-    createdAt: iso(-200),
-    identityAssurance: 'IAL2',
-    pushTokens: [],
-  };
-  store.accounts.set(account.id, account);
-
   // Sanad-style extras: requests in each state, data requests, a visit, a saved card.
-  for (const r of sampleRequests(account.id, now, newId, referenceNumber)) store.serviceRequests.set(r.id, r);
+  for (const r of sampleRequests(account.id, now, newId, referenceNumber)) store.serviceRequests.set(r.id, { ...r, ...(r.paymentId ? { paymentId: id(r.paymentId) } : {}) });
   for (const c of sampleConsents(account.id, now, newId)) store.consents.set(c.id, c);
   const apt = sampleAppointment(account.id, now, newId, referenceNumber);
   store.appointments.set(apt.id, apt);
-  store.cards.set('card_alex_visa', { id: 'card_alex_visa', accountId: account.id, brand: 'visa', last4: '4242', expiry: '08/29', addedAt: iso(-200) });
-  store.preferences.set(account.id, { ...defaultPreferences(), favouriteCards: ['cred_alex_dl', 'cred_alex_vp_car', 'cred_alex_hc'] });
+  store.cards.set(id('card_alex_visa'), { id: id('card_alex_visa'), accountId: account.id, brand: 'visa', last4: '4242', expiry: '08/29', addedAt: iso(-200) });
+  store.preferences.set(account.id, { ...defaultPreferences(), favouriteCards: [id('cred_alex_dl'), id('cred_alex_vp_car'), id('cred_alex_hc')] });
 
   const fines: Fine[] = [
     {
-      id: 'fine_rlc_1',
+      id: id('fine_rlc_1'),
       externalId: 'JPC-RLC-2026-000187',
       source: 'red_light_camera',
       liability: 'owner',
       personId: alex.id,
-      vehicleId: 'veh_alex_car',
-      plate: DEMO_PLATES.alexCar,
+      vehicleId: id('veh_alex_car'),
+      plate: plates.car,
       offence: 'Fail to stop for red light — vehicle owner (camera)',
       statute: 'Highway Traffic Act — red light camera, owner liability',
       location: 'Example Ave & Sample St (northbound)',
@@ -154,7 +148,7 @@ export async function seed(store: Store): Promise<void> {
       poaRef: { locationCode: '0311', offenceNumber: 'AJ472210' },
     },
     {
-      id: 'fine_officer_1',
+      id: id('fine_officer_1'),
       externalId: 'POA-4471-889120',
       source: 'officer_issued',
       liability: 'driver',
@@ -172,13 +166,13 @@ export async function seed(store: Store): Promise<void> {
       poaRef: { locationCode: '0311', offenceNumber: 'AJ447189' },
     },
     {
-      id: 'fine_ase_1',
+      id: id('fine_ase_1'),
       externalId: 'JPC-ASE-2025-104552',
       source: 'speed_camera',
       liability: 'owner',
       personId: alex.id,
-      vehicleId: 'veh_alex_car',
-      plate: DEMO_PLATES.alexCar,
+      vehicleId: id('veh_alex_car'),
+      plate: plates.car,
       offence: 'Speeding 51 km/h in a 40 km/h zone — vehicle owner (camera)',
       statute: 'Highway Traffic Act s.128 — automated speed enforcement, owner liability',
       location: 'Sample Rd near Example Public School (community safety zone)',
@@ -190,16 +184,16 @@ export async function seed(store: Store): Promise<void> {
       demeritPoints: 0,
       status: 'paid',
       evidence: { images: ['evidence://ase-104552.jpg'], recordedSpeedKmh: 51, postedLimitKmh: 40 },
-      paymentId: 'pay_hist_1',
+      paymentId: id('pay_hist_1'),
     },
     {
-      id: 'fine_parking_1',
+      id: id('fine_parking_1'),
       externalId: 'PKG-TOR-77810023',
       source: 'parking',
       liability: 'owner',
       personId: alex.id,
-      vehicleId: 'veh_alex_bike',
-      plate: DEMO_PLATES.alexBike,
+      vehicleId: id('veh_alex_bike'),
+      plate: plates.bike,
       offence: 'Park in a prohibited area during prohibited times',
       statute: 'Municipal parking by-law',
       location: '200 Sample Street',
@@ -218,11 +212,11 @@ export async function seed(store: Store): Promise<void> {
   ];
   for (const f of fines) store.fines.set(f.id, f);
 
-  store.payments.set('pay_hist_1', {
-    id: 'pay_hist_1',
+  store.payments.set(id('pay_hist_1'), {
+    id: id('pay_hist_1'),
     accountId: account.id,
     purpose: 'fine',
-    referenceId: 'fine_ase_1',
+    referenceId: id('fine_ase_1'),
     amount: fines[2]!.total,
     currency: 'CAD',
     method: 'apple_pay',
@@ -231,20 +225,59 @@ export async function seed(store: Store): Promise<void> {
     createdAt: '2025-10-11T16:30:00.000Z',
     label: 'Ticket JPC-ASE-2025-104552',
   });
-  store.payments.set('pay_hist_2', { id: 'pay_hist_2', accountId: account.id, purpose: 'service_fee', referenceId: 'driver-record', amount: 12, currency: 'CAD', method: 'card', status: 'succeeded', receiptNumber: 'RCPT-DEMO-0002', createdAt: iso(-12), label: 'Driver record (abstract)', cardLast4: '4242' });
-  store.payments.set('pay_hist_3', { id: 'pay_hist_3', accountId: account.id, purpose: 'service_fee', referenceId: 'birth-certificate', amount: 25, currency: 'CAD', method: 'interac', status: 'succeeded', receiptNumber: 'RCPT-DEMO-0003', createdAt: iso(-1), label: 'Birth certificate' });
+  store.payments.set(id('pay_hist_2'), { id: id('pay_hist_2'), accountId: account.id, purpose: 'service_fee', referenceId: 'driver-record', amount: 12, currency: 'CAD', method: 'card', status: 'succeeded', receiptNumber: 'RCPT-DEMO-0002', createdAt: iso(-12), label: 'Driver record (abstract)', cardLast4: '4242' });
+  store.payments.set(id('pay_hist_3'), { id: id('pay_hist_3'), accountId: account.id, purpose: 'service_fee', referenceId: 'birth-certificate', amount: 25, currency: 'CAD', method: 'interac', status: 'succeeded', receiptNumber: 'RCPT-DEMO-0003', createdAt: iso(-1), label: 'Birth certificate' });
 
   const msgs = [
-    { category: 'fine' as const, title: 'New red light camera ticket', body: `Plate ${DEMO_PLATES.alexCar} was recorded at Example Ave & Sample St. Total payable: $390.00.`, link: '/fine/fine_rlc_1', createdAt: iso(-3), read: false },
-    { category: 'renewal' as const, title: 'Plate renewal due soon', body: `The plate validation for ${DEMO_PLATES.alexCar} expires in 24 days. Renew in the app in under a minute.`, link: '/vehicle/veh_alex_car', createdAt: iso(-1), read: false },
+    { category: 'fine' as const, title: 'New red light camera ticket', body: `Plate ${plates.car} was recorded at Example Ave & Sample St. Total payable: $390.00.`, link: `/fine/${id(id('fine_rlc_1'))}`, createdAt: iso(-3), read: false },
+    { category: 'renewal' as const, title: 'Plate renewal due soon', body: `The plate validation for ${plates.car} expires in 24 days. Renew in the app in under a minute.`, link: `/vehicle/${id(id('veh_alex_car'))}`, createdAt: iso(-1), read: false },
     { category: 'security' as const, title: 'New device signed in', body: 'Your account was signed in on a new iPhone. If this was not you, revoke the device in Account → Devices.', createdAt: iso(-30), read: true },
   ];
   for (const m of msgs) {
-    const id = newId('msg');
-    store.inbox.set(id, { id, accountId: account.id, ...m });
+    const msgId = newId('msg');
+    store.inbox.set(msgId, { id: msgId, accountId: account.id, ...m });
   }
 
-  // --- Registry: Sam (no account yet) ---------------------------------------
+  return alex.id;
+}
+
+/**
+ * Give a tester who signed in with an email code their own private copy of Alex.
+ * Plates differ per copy so tickets pushed by plate reach the right tester.
+ */
+export function provisionDemoResident(store: Store, account: Account): string {
+  const ids = new Map<string, string>();
+  const id = (name: string) => {
+    if (!ids.has(name)) ids.set(name, /^(per|veh|cred)_/.test(name) ? randomUUID() : newId(name));
+    return ids.get(name)!;
+  };
+  const freePlate = (prefix: string) => {
+    for (let n = 100; ; n++) {
+      const plate = `${prefix}${n}`;
+      if (plate !== DEMO_PLATES.alexCar && !store.findVehicleByPlate(plate, 'ON')) return plate;
+    }
+  };
+  return addAlex(store, account, id, { car: freePlate('CVPS '), bike: freePlate('7A') });
+}
+
+/** The local demo: Alex with a password account, and Sam who has not signed up yet. */
+export async function seed(store: Store): Promise<void> {
+  const iso = isoFrom(new Date());
+  const account: Account = {
+    id: 'acc_alex',
+    personId: 'per_alex',
+    email: DEMO_EMAIL,
+    phone: '+1 416 555 0100',
+    passwordHash: await hashPassword(DEMO_PASSWORD),
+    pinHash: await hashPassword(DEMO_PIN),
+    language: 'en',
+    createdAt: iso(-200),
+    identityAssurance: 'IAL2',
+    pushTokens: [],
+  };
+  store.accounts.set(account.id, account);
+  addAlex(store, account, (name) => name, { car: DEMO_PLATES.alexCar, bike: DEMO_PLATES.alexBike });
+
   const sam = {
     id: 'per_sam',
     licenceNumber: DEMO_PEOPLE.sam.licenceNumber,

@@ -15,6 +15,8 @@ export interface RegistryPerson {
   heightCm: number;
   address: Address;
   photoUrl?: string;
+  /** Fictional record for demos and testers. */
+  isDemo?: boolean;
 }
 
 export interface Address {

@@ -727,6 +727,10 @@ function route(method: string, path: string, body: Body, token: string | null): 
       if (body?.language) a.language = body.language;
       if (body?.phone) a.phone = body.phone;
       return { ok: true };
+    case 'DELETE /me':
+      // The sample data lives in memory and comes back on reload, so the demo stays usable.
+      if (a.pin) requirePin(a, body?.pin);
+      return { ok: true };
     case 'POST /me/push-tokens':
       return { ok: true };
     case 'GET /me/access-log':

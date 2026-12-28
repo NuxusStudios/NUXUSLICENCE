@@ -1,7 +1,10 @@
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
 import { z, ZodError } from 'zod';
-import { timingSafeEqual } from 'node:crypto';
+import { randomInt, timingSafeEqual } from 'node:crypto';
+import { AttemptLimiter } from './attempts.js';
 import { config, type CameraPartner } from './config.js';
 import {
   hashPassword,
@@ -18,6 +21,7 @@ import {
   verifyPassword,
   verifyPresentation,
   verifySupabaseToken,
+  type SupabaseUser,
 } from './crypto.js';
 import { effectiveStatus, ingestCameraEvent } from './fines.js';
 import { getLicenceStatusProvider, DemoLicenceStatusProvider } from './licence-status.js';
@@ -66,7 +70,8 @@ import {
   type Preferences,
   type ServiceRequest,
 } from './shared/platform.js';
-import { Store } from './store.js';
+import { provisionDemoResident, DEMO_PEOPLE } from './seed.js';
+import { normalizeLicence, Store } from './store.js';
 import type { Account, Credential, Fine, Payment, RegistryPerson, Vehicle } from './types.js';
 
 declare module 'fastify' {
@@ -133,13 +138,45 @@ type Disclosure = (typeof DISCLOSURES)[number];
 export interface AppOptions {
   store?: Store;
   logger?: boolean;
+  /**
+   * Set when residents live in the database: sign-in is by email code only, and
+   * accounts created by the sign-up trigger are fetched through this.
+   */
+  findAccount?: (id: string) => Promise<Account | undefined>;
+  /** Erase an account for good, including its sign-in. */
+  deleteAccount?: (id: string) => Promise<void>;
+  /** Is the database reachable and up to date? Answers /ready. */
+  ready?: () => Promise<boolean>;
 }
+
+const MINUTE = 60_000;
+/** Compared against when the account doesn't exist, so the answer takes equally long. */
+const DUMMY_HASH = hashPassword('no-such-account');
 
 export async function buildApp(opts: AppOptions = {}) {
   const store = opts.store ?? new Store();
-  const app = Fastify({ logger: opts.logger ?? false });
-  await app.register(cors, { origin: true, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'] });
+  const app = Fastify({ logger: opts.logger ?? false, trustProxy: (_address, hop) => hop < config.trustProxyHops });
+  await app.register(helmet, { contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] }, useDefaults: false }, hsts: { maxAge: 31_536_000 } });
+  await app.register(cors, { origin: config.corsOrigins.includes('*') ? true : config.corsOrigins, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'] });
   app.decorate('store', store);
+  await app.register(rateLimit, {
+    max: config.rateLimit.perMinute,
+    timeWindow: MINUTE,
+    // Hosting health checks must never be turned away.
+    allowList: (req) => req.url === '/health',
+    errorResponseBuilder: (_req, ctx) => new HttpError(ctx.statusCode, 'too_many_requests', `Too many requests. Try again in ${ctx.after}.`),
+  });
+  /** Tighter per-address limit for sign-in, codes and password resets. */
+  const authLimit = { config: { rateLimit: { max: config.rateLimit.authPerMinute, timeWindow: MINUTE } } };
+  // Per-account limits: these hold even when guesses come from many addresses.
+  const passwordTries = new AttemptLimiter(5, 15 * MINUTE);
+  const pinTries = new AttemptLimiter(5, 15 * MINUTE);
+  const linkTries = new AttemptLimiter(5, 60 * MINUTE);
+  const phoneTries = new AttemptLimiter(5, 15 * MINUTE);
+  const codeSends = new AttemptLimiter(5, 15 * MINUTE);
+  function limit(tries: AttemptLimiter, key: string) {
+    if (!tries.allow(key)) throw new HttpError(429, 'too_many_attempts', 'Too many attempts. Try again later.');
+  }
 
   // Keep the exact raw JSON bytes on the request so machine-to-machine webhooks
   // (camera/enforcement partners) can be verified against an HMAC over the body.
@@ -165,55 +202,56 @@ export async function buildApp(opts: AppOptions = {}) {
   // -------------------------------------------------------------------------
   // helpers
   // -------------------------------------------------------------------------
-  async function requireAccount(req: FastifyRequest) {
+  /**
+   * Who is calling: the API's own session token first; otherwise, when Supabase
+   * Auth is configured, a Supabase token (resident signed in with an email
+   * code) verified against the project's published keys. The account may not be
+   * linked to a person yet.
+   */
+  async function identify(req: FastifyRequest): Promise<Account> {
     const header = req.headers.authorization;
     if (!header?.startsWith('Bearer ')) throw new HttpError(401, 'unauthenticated', 'Missing bearer token');
     const token = header.slice(7);
-
-    // Accept the API's own session token first; otherwise, when Supabase Auth is
-    // configured, accept a Supabase-issued token (resident signed in with an
-    // email code) verified against the project JWKS.
     let account: Account | undefined;
-    try {
-      account = store.accounts.get(await verifyAccessToken(token));
-    } catch {
+    let user: SupabaseUser | undefined;
+    if (!opts.findAccount) {
+      const accountId = await verifyAccessToken(token).catch(() => undefined);
+      if (accountId) account = store.accounts.get(accountId);
+      if (accountId && !account) throw new HttpError(401, 'unauthenticated', 'Account no longer exists');
+    }
+    if (!account) {
       if (!config.supabase.enabled) throw new HttpError(401, 'unauthenticated', 'Invalid or expired token');
-      let user;
-      try {
-        user = await verifySupabaseToken(token);
-      } catch {
-        throw new HttpError(401, 'unauthenticated', 'Invalid or expired token');
-      }
-      account = resolveSupabaseAccount(user.userId, user.email);
+      user = await verifySupabaseToken(token).catch(() => undefined);
+      if (!user) throw new HttpError(401, 'unauthenticated', 'Invalid or expired token');
+      account = store.accounts.get(user.userId) ?? (await opts.findAccount?.(user.userId)) ?? demoAccount(user);
     }
     if (!account) throw new HttpError(401, 'unauthenticated', 'Account no longer exists');
+    return account;
+  }
+
+  async function requireAccount(req: FastifyRequest) {
+    const account = await identify(req);
+    // Signed in, but identity proofing hasn't linked them to a person yet.
+    if (!store.people.has(account.personId)) throw new HttpError(403, 'registration_required', 'Finish setting up your account to continue.');
     req.account = account;
   }
 
-  /**
-   * Map a Supabase user to an app account (accounts created for Supabase users
-   * are keyed by the Supabase user id). In demo builds, auto-provision one bound
-   * to the seeded demo person so the end-to-end flow works without the full
-   * registration/identity-proofing step; in production an unregistered Supabase
-   * user has no documents until identity proofing links them to a person.
-   */
-  function resolveSupabaseAccount(userId: string, email?: string): Account | undefined {
-    const existing = store.accounts.get(userId);
-    if (existing) return existing;
-    if (!config.seedDemoData) throw new HttpError(403, 'registration_required', 'Finish setting up your account to continue.');
-    const demoPerson = [...store.people.values()][0];
-    if (!demoPerson) throw new HttpError(403, 'registration_required', 'Finish setting up your account to continue.');
+  /** Local demo without a database: any email-code user sees the seeded resident. */
+  function demoAccount(user: SupabaseUser): Account | undefined {
+    if (!config.seedDemoData || opts.findAccount) return undefined;
+    const person = [...store.people.values()][0];
+    if (!person) return undefined;
     const account: Account = {
-      id: userId,
-      personId: demoPerson.id,
-      email: email ?? 'resident@polispass.com',
+      id: user.userId,
+      personId: person.id,
+      email: user.email ?? 'resident@polispass.com',
       passwordHash: '',
       language: 'en',
       createdAt: new Date().toISOString(),
       identityAssurance: 'IAL2',
       pushTokens: [],
     };
-    store.accounts.set(userId, account);
+    store.accounts.set(account.id, account);
     return account;
   }
 
@@ -304,7 +342,9 @@ export async function buildApp(opts: AppOptions = {}) {
   async function requirePin(req: FastifyRequest, pin: string | undefined) {
     const account = me(req);
     if (!account.pinHash) throw new HttpError(409, 'pin_not_set', 'Set a digital ID PIN under Account first.');
+    limit(pinTries, account.id);
     if (!pin || !(await verifyPassword(pin, account.pinHash))) throw new HttpError(422, 'wrong_pin', 'The digital ID PIN is incorrect.');
+    pinTries.reset(account.id);
   }
 
   /**
@@ -558,18 +598,96 @@ export async function buildApp(opts: AppOptions = {}) {
   // public
   // -------------------------------------------------------------------------
   app.get('/health', async () => ({ ok: true }));
+  app.get('/ready', async (_req, reply) => {
+    const ok = (await opts.ready?.()) ?? true;
+    return reply.status(ok ? 200 : 503).send({ ok });
+  });
   app.get('/.well-known/jwks.json', async () => jwks());
 
-  app.post('/v1/auth/register', async (req, reply) => {
+  const identityInput = z.object({
+    licenceNumber: z.string().min(5).max(40),
+    dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    /** Session id from the identity-verification SDK (document scan + liveness selfie). */
+    idvSessionId: z.string().startsWith('idv_').max(200),
+  });
+
+  /**
+   * Identity proofing: the vendor attests the live human holds the scanned
+   * document (IAL2), then the registry match binds that document to a licensing
+   * record. Every registry failure gives the same answer, so records can't be
+   * discovered by trying.
+   */
+  async function proveIdentity(body: z.infer<typeof identityInput>) {
+    const idv = await verifyIdentitySession(body.idvSessionId);
+    if (!idv.verified) {
+      throw new HttpError(422, 'identity_verification_failed', 'We could not verify your identity document. Please try the scan again.');
+    }
+    const { claims } = idv;
+    const person = store.findPersonByLicence(body.licenceNumber);
+    const matches =
+      !!person &&
+      person.dateOfBirth === body.dateOfBirth &&
+      (!claims?.dateOfBirth || claims.dateOfBirth === body.dateOfBirth) &&
+      // The scanned document must be the licence being claimed, not just someone born the same day.
+      (!claims?.documentNumber || normalizeLicence(claims.documentNumber) === normalizeLicence(body.licenceNumber));
+    if (!matches) throw new HttpError(422, 'identity_not_matched', 'We could not match these details to a licensing record.');
+    return { idv, person };
+  }
+
+  /**
+   * Link a resident who signed in with an email code to their record. Until a
+   * real identity vendor is connected nobody can be proven to be who they say,
+   * so only the made-up resident is accepted, and each tester gets a private copy.
+   */
+  app.post('/v1/auth/link', authLimit, async (req, reply) => {
+    const account = await identify(req);
+    if (store.people.has(account.personId)) throw new HttpError(409, 'already_registered', 'Your account is already set up.');
+    limit(linkTries, account.id);
+    const body = identityInput.extend({ language: z.enum(['en', 'fr']).optional(), pin: z.string().optional() }).parse(req.body);
+    if (body.pin) assertPin(body.pin);
+    const pinHash = body.pin ? await hashPassword(body.pin) : undefined;
+    if (config.identity.provider === 'demo') {
+      const idv = await verifyIdentitySession(body.idvSessionId);
+      if (!idv.verified) throw new HttpError(422, 'identity_verification_failed', 'We could not verify your identity document. Please try the scan again.');
+      const { licenceNumber, dateOfBirth } = DEMO_PEOPLE.alex;
+      if (normalizeLicence(body.licenceNumber) !== normalizeLicence(licenceNumber) || body.dateOfBirth !== dateOfBirth) {
+        throw new HttpError(422, 'identity_not_matched', 'We could not match these details to a licensing record.');
+      }
+      // A second tap while the first was being checked must not make a second copy.
+      if (account.personId) throw new HttpError(409, 'already_registered', 'Your account is already set up.');
+      account.personId = provisionDemoResident(store, account);
+      account.identityAssurance = 'IAL1';
+    } else {
+      const { idv, person } = await proveIdentity(body);
+      if (person.isDemo) throw new HttpError(422, 'identity_not_matched', 'We could not match these details to a licensing record.');
+      if (account.personId || store.findAccountByPerson(person.id)) throw new HttpError(409, 'already_registered', 'An account already exists for this person.');
+      account.personId = person.id;
+      account.identityAssurance = idv.assurance;
+    }
+    if (pinHash) account.pinHash = pinHash;
+    if (body.language) account.language = body.language;
+    linkTries.reset(account.id);
+    notify(store, account, { category: 'general', title: 'Welcome to your digital wallet', body: 'Your documents are ready to use.' });
+    return reply.status(201).send({ ok: true });
+  });
+
+  // --- password accounts: local demo only ----------------------------------
+  // With a database, Supabase signs residents in with an email code and no
+  // password is ever stored, so these routes are switched off.
+  const passwordRoute = {
+    ...authLimit,
+    preHandler: async () => {
+      if (opts.findAccount) throw new HttpError(410, 'use_email_code', 'Sign in with a code sent to your email.');
+    },
+  };
+
+  app.post('/v1/auth/register', passwordRoute, async (req, reply) => {
     const body = z
       .object({
         email: z.email(),
         password: z.string().min(8),
         phone: z.string().optional(),
-        licenceNumber: z.string().min(5),
-        dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-        /** Session id from the identity-verification SDK (document scan + liveness selfie). */
-        idvSessionId: z.string().startsWith('idv_'),
+        ...identityInput.shape,
         language: z.enum(['en', 'fr']).default('en'),
         /** Digital ID PIN, used to confirm signing and data sharing. */
         pin: z.string().optional(),
@@ -586,22 +704,7 @@ export async function buildApp(opts: AppOptions = {}) {
       if (!body.phone || !samePhone(body.phone, otp!.target)) throw new HttpError(422, 'otp_invalid', 'The code was sent to a different number.');
     }
 
-    // Identity proofing: the vendor attests the live human holds the scanned
-    // document (IAL2). The registry match below then binds that document to a
-    // licensing record. Same opaque error for every failure mode.
-    const idv = await verifyIdentitySession(body.idvSessionId);
-    if (!idv.verified) {
-      throw new HttpError(422, 'identity_verification_failed', 'We could not verify your identity document. Please try the scan again.');
-    }
-    if (idv.claims?.dateOfBirth && idv.claims.dateOfBirth !== body.dateOfBirth) {
-      throw new HttpError(422, 'identity_not_matched', 'We could not match these details to a licensing record.');
-    }
-
-    const person = store.findPersonByLicence(body.licenceNumber);
-    // Same error for "no such licence" and "DOB mismatch" to avoid record enumeration.
-    if (!person || person.dateOfBirth !== body.dateOfBirth) {
-      throw new HttpError(422, 'identity_not_matched', 'We could not match these details to a licensing record.');
-    }
+    const { idv, person } = await proveIdentity(body);
     if (store.findAccountByPerson(person.id)) throw new HttpError(409, 'already_registered', 'An account already exists for this person.');
     if (store.findAccountByEmail(body.email)) throw new HttpError(409, 'email_taken', 'This email is already in use.');
 
@@ -632,13 +735,15 @@ export async function buildApp(opts: AppOptions = {}) {
     return reply.status(201).send({ accessToken: await issueAccessToken(account.id) });
   });
 
-  app.post('/v1/auth/login', async (req) => {
+  app.post('/v1/auth/login', passwordRoute, async (req) => {
     // Sign in with an email or a licence number (Sanad signs in with the national ID).
-    const body = z.object({ email: z.string(), password: z.string() }).parse(req.body);
+    const body = z.object({ email: z.string().max(254), password: z.string().max(200) }).parse(req.body);
     const account = findAccount(body.email);
-    if (!account || !(await verifyPassword(body.password, account.passwordHash))) {
-      throw new HttpError(401, 'invalid_credentials', 'Email, licence number or password is incorrect.');
-    }
+    const key = account?.id ?? body.email.trim().toLowerCase();
+    limit(passwordTries, key);
+    const right = await verifyPassword(body.password, account?.passwordHash || (await DUMMY_HASH));
+    if (!account || !right) throw new HttpError(401, 'invalid_credentials', 'Email, licence number or password is incorrect.');
+    passwordTries.reset(key);
     return { accessToken: await issueAccessToken(account.id) };
   });
 
@@ -648,25 +753,28 @@ export async function buildApp(opts: AppOptions = {}) {
     return person ? store.findAccountByPerson(person.id) : undefined;
   }
 
-  const otpCode = () => String(100000 + Math.floor(Math.random() * 900000));
+  const otpCode = () => String(randomInt(100_000, 1_000_000));
   /** Sends a code by SMS. No gateway is wired: outside production the code is returned so it can be typed in. */
   function sendOtp(target: string) {
+    limit(codeSends, target.replace(/\D/g, '').slice(-10));
+    for (const [id, old] of store.otps) if (old.expiresAt < Date.now()) store.otps.delete(id);
     const otp = issueOtp(newId('otp'), target, otpCode(), new Date());
     store.otps.set(otp.id, otp);
     return { otpId: otp.id, ...(config.exposeDevCodes ? { devCode: otp.code } : {}) };
   }
 
-  app.post('/v1/auth/otp', async (req) => {
+  app.post('/v1/auth/otp', passwordRoute, async (req) => {
     const { phone } = z.object({ phone: z.string().regex(/^[+\d][\d\s().-]{6,20}$/) }).parse(req.body);
     return sendOtp(phone);
   });
 
   // --- forgot password: identifier -> confirm phone -> code -> new password ---
-  app.post('/v1/auth/password-reset/start', async (req) => {
+  app.post('/v1/auth/password-reset/start', passwordRoute, async (req) => {
     const { identifier } = z.object({ identifier: z.string().min(3) }).parse(req.body);
     const account = findAccount(identifier);
     // Unknown identifiers get a reset id too, so the response doesn't reveal who has an account.
     const reset = { id: newId('rst'), accountId: account?.id, verified: false, expiresAt: Date.now() + 15 * 60_000 };
+    for (const [id, old] of store.passwordResets) if (old.expiresAt < Date.now()) store.passwordResets.delete(id);
     store.passwordResets.set(reset.id, reset);
     return { resetId: reset.id, phoneHint: phoneHint(account?.phone) };
   });
@@ -675,29 +783,31 @@ export async function buildApp(opts: AppOptions = {}) {
     if (!r || r.expiresAt < Date.now()) throw new HttpError(410, 'reset_expired', 'Start again.');
     return r;
   }
-  app.post<{ Params: { id: string } }>('/v1/auth/password-reset/:id/phone', async (req) => {
+  app.post<{ Params: { id: string } }>('/v1/auth/password-reset/:id/phone', passwordRoute, async (req) => {
     const { phone } = z.object({ phone: z.string().min(7) }).parse(req.body);
     const r = activeReset(req.params.id);
+    limit(phoneTries, r.accountId ?? r.id);
     const account = r.accountId ? store.accounts.get(r.accountId) : undefined;
     if (!account || !samePhone(phone, account.phone)) throw new HttpError(422, 'phone_mismatch', 'That number doesn’t match the one on the account.');
     const sent = sendOtp(account.phone!);
     r.otpId = sent.otpId;
     return { sent: true, ...('devCode' in sent ? { devCode: sent.devCode } : {}) };
   });
-  app.post<{ Params: { id: string } }>('/v1/auth/password-reset/:id/verify', async (req) => {
+  app.post<{ Params: { id: string } }>('/v1/auth/password-reset/:id/verify', passwordRoute, async (req) => {
     const { code } = z.object({ code: z.string() }).parse(req.body);
     const r = activeReset(req.params.id);
     verifyOtp(r.otpId ? store.otps.get(r.otpId) : undefined, code, new Date());
     r.verified = true;
     return { ok: true };
   });
-  app.post<{ Params: { id: string } }>('/v1/auth/password-reset/:id/complete', async (req) => {
+  app.post<{ Params: { id: string } }>('/v1/auth/password-reset/:id/complete', passwordRoute, async (req) => {
     const { password } = z.object({ password: z.string() }).parse(req.body);
     const r = activeReset(req.params.id);
     if (!r.verified || !r.accountId) throw new HttpError(409, 'not_verified', 'Verify the code first.');
     assertPassword(password);
     const account = store.accounts.get(r.accountId)!;
     account.passwordHash = await hashPassword(password);
+    passwordTries.reset(account.id);
     store.passwordResets.delete(r.id);
     notify(store, account, { category: 'security', title: 'Password reset', body: 'Your password was reset with a code sent to your phone.' });
     return { ok: true };
@@ -731,9 +841,7 @@ export async function buildApp(opts: AppOptions = {}) {
       })
       .parse(req.body);
     validateFeedback(body);
-    let accountId: string | undefined;
-    const header = req.headers.authorization;
-    if (header?.startsWith('Bearer ')) accountId = await verifyAccessToken(header.slice(7)).catch(() => undefined);
+    const accountId = req.headers.authorization ? await identify(req).then((a) => a.id, () => undefined) : undefined;
     const item = { ...body, id: newId('fb'), accountId, reference: referenceNumber('FB'), createdAt: new Date().toISOString() };
     store.feedback.push(item);
     return reply.status(201).send({ reference: item.reference });
@@ -842,6 +950,16 @@ export async function buildApp(opts: AppOptions = {}) {
     secure.patch('/v1/me', async (req) => {
       const body = z.object({ language: z.enum(['en', 'fr']).optional(), phone: z.string().optional() }).parse(req.body);
       Object.assign(me(req), body);
+      return { ok: true };
+    });
+
+    /** Close the account for good. Confirmed with the PIN when one is set. */
+    secure.delete('/v1/me', async (req) => {
+      const { pin } = z.object({ pin: z.string().optional() }).parse(req.body ?? {});
+      const account = me(req);
+      if (account.pinHash) await requirePin(req, pin);
+      if (opts.deleteAccount) await opts.deleteAccount(account.id);
+      else store.removeAccount(account.id);
       return { ok: true };
     });
 
@@ -1205,7 +1323,10 @@ export async function buildApp(opts: AppOptions = {}) {
     secure.post('/v1/me/password', async (req) => {
       const body = z.object({ currentPassword: z.string(), newPassword: z.string() }).parse(req.body);
       const account = me(req);
+      if (opts.findAccount) throw new HttpError(410, 'use_email_code', 'You sign in with a code sent to your email, so there is no password to change.');
+      limit(passwordTries, account.id);
       if (!(await verifyPassword(body.currentPassword, account.passwordHash))) throw new HttpError(422, 'wrong_password', 'The current password is incorrect.');
+      passwordTries.reset(account.id);
       assertPassword(body.newPassword);
       account.passwordHash = await hashPassword(body.newPassword);
       notify(store, account, { category: 'security', title: 'Password changed', body: 'Your password was changed. If this wasn’t you, reset it now.' });

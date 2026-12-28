@@ -16,7 +16,7 @@ import { useAsync } from '../../lib/useAsync';
 export default function Account() {
   const c = useTheme();
   const { t, tr, lang, setLang } = useI18n();
-  const { signOut, biometricLock, setBiometricLock } = useAuth();
+  const { signOut, emailCodeMode, biometricLock, setBiometricLock } = useAuth();
   const { data, error, loading, reload } = useAsync(api.me);
   // Confirmation is built into the screen: system dialogs aren't available everywhere (e.g. embedded web views).
   const [revoke, setRevoke] = useState<'idle' | 'confirm' | 'busy' | 'done'>('idle');
@@ -81,8 +81,12 @@ export default function Account() {
       <Widget title={tr('Digital identity and security', 'Identité numérique et sécurité')}>
         <ListItem icon="keypad" title={account.pinSet ? tr('Change digital ID PIN', 'Changer le NIP') : tr('Set a digital ID PIN', 'Choisir un NIP')} subtitle={tr('Confirms signing and data sharing', 'Confirme les signatures et les partages')} onPress={go('/security/pin')} />
         <Divider inset={52} />
-        <ListItem icon="lock-closed" title={tr('Change password', 'Changer le mot de passe')} onPress={go('/security/password')} />
-        <Divider inset={52} />
+        {!emailCodeMode && (
+          <>
+            <ListItem icon="lock-closed" title={tr('Change password', 'Changer le mot de passe')} onPress={go('/security/password')} />
+            <Divider inset={52} />
+          </>
+        )}
         <ListItem
           icon="finger-print"
           title={t('biometricLock')}
@@ -188,6 +192,7 @@ export default function Account() {
         ) : (
           <Button title={t('signOut')} variant="secondary" icon="log-out-outline" onPress={() => setLogout(true)} />
         )}
+        <Button title={tr('Delete account', 'Supprimer le compte')} variant="ghost" size="md" onPress={go('/security/delete')} />
       </View>
       <Txt v="caption" faint style={{ textAlign: 'center' }}>
         {t('version')} {Constants.expoConfig?.version ?? '0.1.0'}

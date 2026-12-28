@@ -1,5 +1,5 @@
 import { buildApp } from './app.js';
-import { config } from './config.js';
+import { config, missingSecrets } from './config.js';
 import { pruneUnmatchedCameraEvents } from './fines.js';
 import { setIdentityProvider, vendorIdentityProvider } from './identity.js';
 import { setPaymentProvider, stripePaymentProvider } from './payments.js';
@@ -17,22 +17,39 @@ async function main() {
   if (config.identity.provider === 'vendor') setIdentityProvider(vendorIdentityProvider);
 
   const store = new Store();
-  let dbCounts: Awaited<ReturnType<typeof import('./pg.js').loadFromPostgres>> | undefined;
+  let db: import('./db.js').Database | undefined;
+  let counts: Record<string, number> | undefined;
   if (config.databaseUrl) {
-    // Hydrate core entities from Supabase Postgres instead of the demo seed.
-    const { loadFromPostgres } = await import('./pg.js');
-    dbCounts = await loadFromPostgres(store, config.databaseUrl);
+    const { createPool, Database } = await import('./db.js');
+    db = new Database(store, createPool(config.databaseUrl));
+    counts = await db.load();
   } else if (config.seedDemoData) {
     await seed(store);
   }
 
-  const app = await buildApp({ store, logger: true });
-  if (dbCounts) app.log.info(`Loaded from Postgres: ${JSON.stringify(dbCounts)}`);
-  // Durable snapshot persistence (restores over the seed when a snapshot exists).
-  if (config.dataDir) await attachPersistence(app, store, config.dataDir);
+  const database = db;
+  const app = await buildApp({
+    store,
+    logger: true,
+    ...(database ? { findAccount: (id: string) => database.findAccount(id), deleteAccount: (id: string) => database.deleteAccount(id), ready: () => database.ping() } : {}),
+  });
+  if (database) {
+    database.attach(app);
+    app.log.info({ counts }, 'database: loaded');
+  } else if (config.dataDir) {
+    // Durable snapshot persistence (restores over the seed when a snapshot exists).
+    await attachPersistence(app, store, config.dataDir);
+  } else {
+    app.log.warn('No DATABASE_URL: everything is kept in memory and lost on restart.');
+  }
+  if (missingSecrets.length) app.log.warn(`Not set, using a random value until the next restart: ${missingSecrets.join(', ')}`);
+  if (!config.signingKeyPem) app.log.warn('No SIGNING_PRIVATE_KEY_PEM: signatures made now cannot be checked after a restart.');
   await app.listen({ port: config.port, host: config.host });
 
-  if (config.seedDemoData) {
+  // Finish open requests and save before the host stops the process.
+  for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => void app.close().then(() => process.exit(0)));
+
+  if (config.seedDemoData && !database) {
     app.log.info(`Demo account: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
   }
 

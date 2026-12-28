@@ -27,6 +27,32 @@ const web = {
   },
 };
 
+// The Keychain/Keystore only promises to hold about 2 KB per item, and a
+// Supabase session is larger, so long values are split into numbered parts.
+const PART = 1800;
+
+/** `secureStorage` for values of any length, in the shape supabase-js expects. */
+export const secureLargeStorage = {
+  async getItem(key: string): Promise<string | null> {
+    const parts = Number(await secureStorage.get(`${key}.parts`));
+    if (!parts) return null;
+    const values = await Promise.all(Array.from({ length: parts }, (_, i) => secureStorage.get(`${key}.${i}`)));
+    return values.includes(null) ? null : values.join('');
+  },
+  async setItem(key: string, value: string): Promise<void> {
+    const before = Number(await secureStorage.get(`${key}.parts`)) || 0;
+    const parts = Math.ceil(value.length / PART);
+    for (let i = 0; i < parts; i++) await secureStorage.set(`${key}.${i}`, value.slice(i * PART, (i + 1) * PART));
+    await secureStorage.set(`${key}.parts`, String(parts));
+    for (let i = parts; i < before; i++) await secureStorage.remove(`${key}.${i}`);
+  },
+  async removeItem(key: string): Promise<void> {
+    const parts = Number(await secureStorage.get(`${key}.parts`)) || 0;
+    await secureStorage.remove(`${key}.parts`);
+    for (let i = 0; i < parts; i++) await secureStorage.remove(`${key}.${i}`);
+  },
+};
+
 export const secureStorage = {
   async get(key: string): Promise<string | null> {
     if (Platform.OS === 'web') return web.get(key);

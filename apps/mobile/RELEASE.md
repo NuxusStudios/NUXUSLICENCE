@@ -13,6 +13,11 @@ so they can't be run from a Claude cloud session. Run them from your own machine
   `EXPO_PUBLIC_PROTOTYPE=true` (the SPECIMEN watermark stays on) and
   `EXPO_PUBLIC_DEMO_MODE=true` (the app runs on its built-in demo backend, so a tester /
   reviewer can use it with no live server — sign in with `demo@polispass.com` / `Demo1234!`).
+- A **`live`** profile talks to the real server (`https://api.polispass.com`) with
+  email-code sign-in instead of the built-in demo. The SPECIMEN mark stays on. It
+  needs the server deployed with its database, and the email templates changed
+  (`supabase/README.md`). Settings are baked in and cached: for a local export
+  after switching profile, add `--clear`.
 - App icon is 1024×1024, no alpha (Apple-compliant). `expo-doctor` 21/21, typecheck + lint clean.
 
 ## Prerequisites (one-time)

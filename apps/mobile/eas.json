@@ -17,6 +17,17 @@
         "EXPO_PUBLIC_DEMO_MODE": "true"
       }
     },
+    "live": {
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://api.polispass.com",
+        "EXPO_PUBLIC_PROTOTYPE": "true",
+        "EXPO_PUBLIC_DEMO_MODE": "false",
+        "EXPO_PUBLIC_SUPABASE_AUTH": "true",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://hvoqmeutczyoczleazjl.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_83hjvF8vHKKXnfM3yNzx9g_-LqA3wkz"
+      }
+    },
     "production": {
       "autoIncrement": true,
       "env": {
