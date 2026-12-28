@@ -11,8 +11,8 @@ lockouts, security headers and a readiness probe are in place. Real production
 
 ## Running the pilot server
 
-Settings are listed in `apps/api/.env.example`. Only `DATABASE_URL` is needed to
-start; without the other secrets the server makes up random ones at each boot,
+Settings are listed in `apps/api/.env.example`. On a host that sets
+`NODE_ENV=production`, `DATABASE_URL` and `PILOT_MODE=true` are needed to start; without the other secrets the server makes up random ones at each boot,
 which is safe but means signatures can't be checked after a restart and partner
 pushes are refused.
 

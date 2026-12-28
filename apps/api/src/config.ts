@@ -5,6 +5,14 @@ function env(name: string, fallback: string): string {
 }
 
 const isProduction = process.env.NODE_ENV === 'production';
+/**
+ * A public test server that only holds made-up data: production hosting, but with
+ * the simulated identity check, payments and registries. Must be asked for, so a
+ * real deployment can never fall back to an identity check that approves anyone.
+ */
+const isPilot = env('PILOT_MODE', 'false') === 'true';
+/** Real services and required secrets. */
+const isLive = isProduction && !isPilot;
 
 /** An authorized automated-enforcement partner (processing centre / municipal vendor). */
 export interface CameraPartner {
@@ -43,7 +51,7 @@ export const missingSecrets: string[] = [];
  * A secret from the environment. There is deliberately no default value in the
  * code: anything written here is public. When unset, a random value is made up
  * for this run, which keeps the server safe but signs everyone out on restart
- * and rejects every partner push. In production it must be set.
+ * and rejects every partner push. In production it must be set, unless PILOT_MODE is on.
  */
 function secret(name: string): string {
   const value = process.env[name];
@@ -51,7 +59,7 @@ function secret(name: string): string {
     if (value.length < 24 && isProduction) throw new Error(`${name} is too short: use at least 24 random characters`);
     return value;
   }
-  if (isProduction) throw new Error(`${name} must be set in production`);
+  if (isLive) throw new Error(`${name} must be set in production (or set PILOT_MODE=true for a test server with made-up data)`);
   missingSecrets.push(name);
   return randomBytes(32).toString('base64url');
 }
@@ -60,6 +68,7 @@ function secret(name: string): string {
 const pem = (name: string) => process.env[name]?.replace(/\\n/g, '\n');
 
 export const config = {
+  pilot: isPilot,
   port: Number(env('PORT', '4000')),
   host: env('HOST', '0.0.0.0'),
   issuer: env('ISSUER', 'https://api.polispass.com'),
@@ -100,7 +109,7 @@ export const config = {
      * statuses from seed data; 'mto_batch' calls the real MTO account-based
      * feed (needs the endpoint + key below and a data-sharing agreement).
      */
-    provider: env('LICENCE_STATUS_PROVIDER', isProduction ? 'mto_batch' : 'demo') as 'demo' | 'mto_batch',
+    provider: env('LICENCE_STATUS_PROVIDER', isLive ? 'mto_batch' : 'demo') as 'demo' | 'mto_batch',
     /** MTO batch/API feed base URL and account key (production). */
     mtoEndpoint: process.env.MTO_DLC_ENDPOINT,
     mtoApiKey: process.env.MTO_DLC_API_KEY,
@@ -118,7 +127,7 @@ export const config = {
 
   /** POA court case status (justice services POA Online Services integration). */
   poa: {
-    provider: env('POA_PROVIDER', isProduction ? 'poa_online' : 'demo') as 'demo' | 'poa_online',
+    provider: env('POA_PROVIDER', isLive ? 'poa_online' : 'demo') as 'demo' | 'poa_online',
     endpoint: process.env.POA_ENDPOINT,
     apiKey: process.env.POA_API_KEY,
     /** Reuse-a-recent-check floor so one app open doesn't fan out to the court feed. */
@@ -129,7 +138,7 @@ export const config = {
   /** Parking tickets (municipal APS; vendor gtechna). */
   parking: {
     /** 'demo' resolves notice numbers locally; 'gtechna' calls the municipal integration. */
-    provider: env('PARKING_PROVIDER', isProduction ? 'gtechna' : 'demo') as 'demo' | 'gtechna',
+    provider: env('PARKING_PROVIDER', isLive ? 'gtechna' : 'demo') as 'demo' | 'gtechna',
     endpoint: process.env.PARKING_ENDPOINT,
     apiKey: process.env.PARKING_API_KEY,
   },
@@ -155,14 +164,14 @@ export const config = {
   /** Identity proofing (IAL2 document scan + liveness) used at registration. */
   identity: {
     /** 'demo' approves any idv_ session (except idv_decline/idv_fail); 'vendor' calls the IDV vendor's API. */
-    provider: env('IDENTITY_PROVIDER', isProduction ? 'vendor' : 'demo') as 'demo' | 'vendor',
+    provider: env('IDENTITY_PROVIDER', isLive ? 'vendor' : 'demo') as 'demo' | 'vendor',
     endpoint: process.env.IDENTITY_ENDPOINT,
     apiKey: process.env.IDENTITY_API_KEY,
   },
 
   /** Payment processing. 'demo' approves every token except tok_decline. */
   payments: {
-    provider: env('PAYMENTS_PROVIDER', isProduction ? 'stripe' : 'demo') as 'demo' | 'stripe',
+    provider: env('PAYMENTS_PROVIDER', isLive ? 'stripe' : 'demo') as 'demo' | 'stripe',
     stripeSecretKey: process.env.STRIPE_SECRET_KEY,
   },
 

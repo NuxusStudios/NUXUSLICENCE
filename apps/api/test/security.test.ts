@@ -120,6 +120,16 @@ describe('settings', () => {
     await expect(load({ ...bare, NODE_ENV: 'production' })).rejects.toThrow('SESSION_SECRET must be set');
     await expect(load({ ...bare, NODE_ENV: 'production', SESSION_SECRET: 'short' })).rejects.toThrow('too short');
   });
+  it('runs on simulated services in production only when PILOT_MODE asks for it', async () => {
+    const secrets = { SESSION_SECRET: 'x'.repeat(32), INTEGRATION_API_KEY: 'y'.repeat(32) };
+    const live = (await load({ ...bare, ...secrets, NODE_ENV: 'production' })).config;
+    expect([live.identity.provider, live.payments.provider]).toEqual(['vendor', 'stripe']);
+    const pilot = await load({ ...bare, NODE_ENV: 'production', PILOT_MODE: 'true', EXPOSE_DEV_CODES: 'true' });
+    expect([pilot.config.identity.provider, pilot.config.payments.provider, pilot.config.poa.provider]).toEqual(['demo', 'demo', 'demo']);
+    expect(pilot.config.camera.mode).toBe('live');
+    expect(pilot.config.exposeDevCodes).toBe(false);
+    expect(pilot.missingSecrets).toEqual(['SESSION_SECRET', 'INTEGRATION_API_KEY']);
+  });
   it('accepts signing keys whose line breaks were flattened', async () => {
     const { config: c } = await load({ SIGNING_PRIVATE_KEY_PEM: 'A\\nB' });
     expect(c.signingKeyPem).toBe('A\nB');
