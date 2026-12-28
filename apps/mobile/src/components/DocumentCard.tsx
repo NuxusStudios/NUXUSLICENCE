@@ -7,6 +7,7 @@ import { cardDate, date } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { fonts, radius } from '../lib/theme';
 import { templateFor, type CardPalette } from '../lib/credentials/templates';
+import { OntarioLicenceFront, OntarioLicenceBack } from './credentials/OntarioDriversLicence';
 import type { Credential } from '../lib/types';
 import type { IconName } from './ui';
 
@@ -224,6 +225,11 @@ export function DocumentCard({ credential, compact, animated = !compact }: { cre
   const conditionCodes = (credential.conditions ?? []).map((c) => c.split(' ')[0]).join(' ');
   const topRight = isVehicle ? credential.vehicle?.plate : credential.licenceClass ? `${t('class')} ${credential.licenceClass}` : credential.documentNumber.slice(-6);
 
+  // Ontario driver's licence has a dedicated 1-to-1 face.
+  if (profile.code === 'ON' && credential.type === 'driver_licence') {
+    return <OntarioLicenceFront credential={credential} animated={animated} />;
+  }
+
   return (
     <View
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
@@ -345,6 +351,11 @@ export function DocumentCardBack({ credential }: { credential: Credential }) {
     const code = c.split(' ')[0]!;
     return [code, profile.conditions[code] ?? [c, c]] as const;
   });
+
+  if (profile.code === 'ON' && credential.type === 'driver_licence') {
+    return <OntarioLicenceBack credential={credential} />;
+  }
+
   return (
     <View
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
