@@ -55,12 +55,11 @@ to the redirect URLs.
   Apple, add `com.polispass.app` under *Client IDs*. The iPhone app uses Apple's
   own sheet, so no secret key is needed for signing in.
 
-Before turning either on:
-
-- Update the privacy policy, which only mentions email codes.
-- Before the App Store: Apple requires an app with Sign in with Apple to cancel
-  Apple's sign-in tokens when an account is deleted. **Not built yet.** It needs a
-  signing key from the Apple Developer account, kept on the API server.
+Before turning Apple on, set `APPLE_TEAM_ID`, `APPLE_KEY_ID` and
+`APPLE_PRIVATE_KEY_PEM` on the API server (`apps/api/.env.example`). Apple requires
+the app to cancel its sign-in when someone deletes their account, and this key
+does it. Without it the account is still deleted, and the person is told how to
+remove Polis Pass in their iPhone settings.
 
 Someone who first used an email code and later picks Apple's "Hide My Email" gets
 a second, empty account, because Supabase can only match people by email address.

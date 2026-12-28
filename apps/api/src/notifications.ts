@@ -29,7 +29,11 @@ export function setPushSender(sender: PushSender) {
   pushSender = sender;
 }
 
-/** Write to the citizen's digital mailbox and fire a push notification. */
+/**
+ * Write to the citizen's digital mailbox and fire a push notification. The push
+ * shows on a locked phone, so it never says what the message is about (Apple
+ * also forbids personal details in one, guideline 4.5.4).
+ */
 export function notify(
   store: Store,
   account: Account,
@@ -44,7 +48,11 @@ export function notify(
   };
   store.inbox.set(entry.id, entry);
   void pushSender
-    .send(account.pushTokens, { title: message.title, body: message.body, data: message.link ? { link: message.link } : undefined })
+    .send(account.pushTokens, {
+      title: 'Polis Pass',
+      body: account.language === 'fr' ? 'Vous avez un nouveau message. Ouvrez l’application pour le lire.' : 'You have a new message. Open the app to read it.',
+      data: message.link ? { link: message.link } : undefined,
+    })
     .catch(() => {
       // Push is best-effort; the inbox entry is the durable record.
     });

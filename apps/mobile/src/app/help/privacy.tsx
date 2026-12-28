@@ -1,16 +1,22 @@
-import { View } from 'react-native';
-import { Card, Screen, Txt } from '../../components/ui';
+import { Button, Card, Screen, Txt } from '../../components/ui';
+import { DEMO_MODE } from '../../lib/config';
 import { useI18n } from '../../lib/i18n';
+import { PAGES, openPage } from '../../lib/links';
 import { space } from '../../lib/theme';
 
+/** Short version of apps/web/privacy.html. Keep the two saying the same thing. */
 export default function Privacy() {
-  const { tr } = useI18n();
+  const { tr, lang } = useI18n();
+  const stored: [string, string] = DEMO_MODE
+    ? [tr('What is stored', 'Ce qui est conservé'), tr('Nothing leaves this phone. This demo version runs without a server, and what you enter is forgotten when the app closes.', 'Rien ne quitte ce téléphone. Cette version de démonstration fonctionne sans serveur, et ce que vous entrez est oublié à la fermeture de l’application.')]
+    : [tr('What is stored', 'Ce qui est conservé'), tr('Your email address, to sign you in. What you do with the sample documents: requests, bookings, practice payments, messages, preferences, a signature if you draw one, and a log of who checked a document. A notification address for your phone, if you allow notifications. Your PIN, scrambled so we can’t read it. Technical records such as your IP address.', 'Votre courriel, pour vous connecter. Ce que vous faites avec les documents fictifs : demandes, rendez-vous, paiements d’essai, messages, préférences, signature si vous en dessinez une, et journal des vérifications. Une adresse de notification, si vous les acceptez. Votre NIP, brouillé pour que nous ne puissions pas le lire. Des données techniques comme votre adresse IP.')];
   const sections: [string, string][] = [
-    [tr('What we collect', 'Ce que nous recueillons'), tr('At sign-up: your licence number, date of birth, email and mobile number, plus a document scan and selfie used once to confirm it’s you. The app reads your documents from the issuing ministries; it doesn’t keep its own copy.', 'À l’inscription : numéro de permis, date de naissance, courriel et cellulaire, ainsi qu’une numérisation et un égoportrait utilisés une seule fois pour confirmer votre identité. L’application lit vos documents auprès des ministères émetteurs; elle n’en garde pas de copie.')],
-    [tr('Permissions', 'Autorisations'), tr('Camera: to scan QR codes and your card. Notifications: renewal reminders, tickets and request updates. Face ID or fingerprint: optional app lock.', 'Appareil photo : lire des codes QR et votre carte. Notifications : rappels, contraventions et suivi des demandes. Face ID ou empreinte : verrouillage facultatif.')],
-    [tr('Sharing', 'Partage'), tr('Only what you choose: each QR code shows only what you picked, and organizations get data only after you approve their request with your PIN. Every check is logged in “Who verified my ID”.', 'Seulement ce que vous choisissez : chaque code QR ne montre que ce que vous avez choisi, et les organismes n’obtiennent des données qu’après votre approbation avec votre NIP. Chaque vérification est consignée.')],
-    [tr('Retention', 'Conservation'), tr('Signed documents are deleted from our servers 7 days after signing; the fingerprint (hash) and signature remain as proof.', 'Les documents signés sont supprimés de nos serveurs 7 jours après la signature; l’empreinte et la signature restent comme preuve.')],
-    [tr('Your rights', 'Vos droits'), tr('Access and correct your information, revoke data sharing, or close your account. Requests are handled under FIPPA.', 'Accéder à vos renseignements et les corriger, révoquer un partage ou fermer votre compte, conformément à la LAIPVP.')],
+    [tr('Please don’t enter real documents', 'N’entrez pas de vrais documents'), tr('This is a test version with made-up documents for a made-up person. Don’t enter your own licence, health card or other ID.', 'Ceci est une version d’essai avec les documents fictifs d’une personne fictive. N’entrez pas votre permis, votre carte Santé ni aucune autre pièce d’identité.')],
+    stored,
+    [tr('Practice steps', 'Étapes simulées'), tr('The scan and selfie are simulated: no photo is taken or sent. Payments are simulated too: no card is charged.', 'La numérisation et l’égoportrait sont simulés : aucune photo n’est prise ni envoyée. Les paiements aussi : aucune carte n’est débitée.')],
+    [tr('Permissions', 'Autorisations'), tr('Camera: only to scan a QR code you want to check. Notifications: to tell you a message is waiting. Face ID or fingerprint: optional app lock. The app works without any of them.', 'Appareil photo : seulement pour lire un code QR à vérifier. Notifications : pour signaler un nouveau message. Face ID ou empreinte : verrouillage facultatif. L’application fonctionne sans ces autorisations.')],
+    [tr('Sharing', 'Partage'), tr('A QR code shows only what you picked, and every check is listed in “Who verified my ID”. We don’t sell data, show ads or track you.', 'Un code QR ne montre que ce que vous avez choisi, et chaque vérification figure dans le journal. Nous ne vendons pas de données, n’affichons pas de publicité et ne vous suivons pas.')],
+    [tr('Deleting it', 'Suppression'), tr('Account → Delete account removes your sign-in and your records right away.', 'Compte → Supprimer le compte retire votre connexion et vos données immédiatement.')],
   ];
   return (
     <Screen>
@@ -22,7 +28,8 @@ export default function Privacy() {
           </Txt>
         </Card>
       ))}
-      <View style={{ height: space.md }} />
+      <Button title={tr('Read the full policy', 'Lire la politique complète')} variant="secondary" icon="open-outline" onPress={() => openPage(PAGES.privacy(lang))} />
+      <Button title={tr('Terms of use', 'Conditions d’utilisation')} variant="ghost" size="md" onPress={() => openPage(PAGES.terms(lang))} />
     </Screen>
   );
 }

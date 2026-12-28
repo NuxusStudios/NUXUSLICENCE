@@ -65,6 +65,23 @@ export async function signInWithApple(): Promise<boolean> {
 }
 
 /**
+ * A one-time code the server uses to cancel Sign in with Apple when the account
+ * is deleted (Apple requires it). `usesApple` is true when there is something to
+ * cancel; without a code the person can do it in the iPhone's settings.
+ */
+export async function appleRevocationCode(): Promise<{ usesApple: boolean; code?: string }> {
+  const session = (await supabase?.auth.getSession())?.data.session;
+  const providers: unknown = session?.user.app_metadata?.providers;
+  if (!Array.isArray(providers) || !providers.includes('apple')) return { usesApple: false };
+  if (Platform.OS !== 'ios') return { usesApple: true };
+  try {
+    return { usesApple: true, code: (await AppleAuthentication.signInAsync()).authorizationCode ?? undefined };
+  } catch {
+    return { usesApple: true };
+  }
+}
+
+/**
  * Supabase's PKCE code uses the browser's `crypto`. Phones don't have it, and
  * without it the library quietly falls back to guessable numbers.
  */

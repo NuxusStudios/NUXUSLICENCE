@@ -179,7 +179,7 @@ function seed() {
   ];
   for (const f of seeded) fines.set(f.id, f);
 
-  payments.set('pay_hist_1', { id: 'pay_hist_1', accountId: 'acc_alex', purpose: 'fine', referenceId: 'fine_ase_1', amount: 65, currency: 'CAD', method: 'apple_pay', status: 'succeeded', receiptNumber: 'RCPT-DEMO-0001', createdAt: '2025-10-11T16:30:00.000Z', label: 'Ticket JPC-ASE-2025-104552' });
+  payments.set('pay_hist_1', { id: 'pay_hist_1', accountId: 'acc_alex', purpose: 'fine', referenceId: 'fine_ase_1', amount: 65, currency: 'CAD', method: 'card', cardLast4: '4242', status: 'succeeded', receiptNumber: 'RCPT-DEMO-0001', createdAt: '2025-10-11T16:30:00.000Z', label: 'Ticket JPC-ASE-2025-104552' });
   payments.set('pay_hist_2', { id: 'pay_hist_2', accountId: 'acc_alex', purpose: 'service_fee', referenceId: 'driver-record', amount: 12, currency: 'CAD', method: 'card', status: 'succeeded', receiptNumber: 'RCPT-DEMO-0002', createdAt: iso(-12), label: 'Driver record (abstract)', cardLast4: '4242' });
   payments.set('pay_hist_3', { id: 'pay_hist_3', accountId: 'acc_alex', purpose: 'service_fee', referenceId: 'birth-certificate', amount: 25, currency: 'CAD', method: 'interac', status: 'succeeded', receiptNumber: 'RCPT-DEMO-0003', createdAt: iso(-1), label: 'Birth certificate' });
 

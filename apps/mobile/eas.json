@@ -7,7 +7,9 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_API_URL": "http://localhost:4000" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "http://localhost:4000"
+      }
     },
     "preview": {
       "distribution": "internal",
@@ -28,6 +30,11 @@
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_83hjvF8vHKKXnfM3yNzx9g_-LqA3wkz"
       }
     },
+    "live-store": {
+      "extends": "live",
+      "distribution": "store",
+      "autoIncrement": true
+    },
     "production": {
       "autoIncrement": true,
       "env": {
@@ -39,8 +46,13 @@
   },
   "submit": {
     "production": {
-      "ios": { "ascAppId": "REPLACE_WITH_APP_STORE_CONNECT_APP_ID" },
-      "android": { "serviceAccountKeyPath": "./google-service-account.json", "track": "internal" }
+      "ios": {
+        "ascAppId": "REPLACE_WITH_APP_STORE_CONNECT_APP_ID"
+      },
+      "android": {
+        "serviceAccountKeyPath": "./google-service-account.json",
+        "track": "internal"
+      }
     }
   }
 }

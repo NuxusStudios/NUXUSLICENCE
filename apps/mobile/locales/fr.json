@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Polis Pass utilise l’appareil photo pour lire le code QR d’un document numérique et vérifier qu’il est authentique.",
+    "NSFaceIDUsageDescription": "Polis Pass utilise Face ID pour déverrouiller l’application, pour que personne d’autre ne puisse ouvrir vos documents."
+  }
+}

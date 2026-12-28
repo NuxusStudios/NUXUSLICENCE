@@ -88,6 +88,14 @@ export const config = {
   /** Return one-time codes in API responses (no SMS gateway in dev). Anyone could reset any password, so never on a public server. */
   exposeDevCodes: !isProduction && env('EXPOSE_DEV_CODES', 'false') === 'true',
 
+  /** Sign in with Apple: the key that cancels a sign-in when an account is deleted. */
+  apple: {
+    teamId: process.env.APPLE_TEAM_ID,
+    keyId: process.env.APPLE_KEY_ID,
+    privateKeyPem: pem('APPLE_PRIVATE_KEY_PEM'),
+    clientId: env('APPLE_CLIENT_ID', 'com.polispass.app'),
+  },
+
   /** Websites allowed to call the API from a browser. The phone app is not affected. '*' allows any (local development). */
   corsOrigins: env('CORS_ORIGINS', 'https://polispass.com,https://www.polispass.com,https://app.polispass.com').split(',').map((o) => o.trim()),
   /**

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Source of icon.png, the Android icons, splash-icon.png and favicon.png: run `node scripts/icons.mjs`. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B7BEA"/><stop offset="1" stop-color="#1D4FA8"/></linearGradient>
+  </defs>
+  <rect id="ground" width="1024" height="1024" fill="url(#bg)"/>
+  <g id="mark">
+    <path id="shield" fill="#FFFFFF" d="M512 212 L752 300 Q768 306 768 324 L768 500 C768 652 664 764 512 824 C360 764 256 652 256 500 L256 324 Q256 306 272 300 Z"/>
+    <path id="check" fill="none" stroke="#1D4FA8" stroke-width="64" stroke-linecap="round" stroke-linejoin="round" d="M400 516 L482 598 L632 432"/>
+  </g>
+</svg>

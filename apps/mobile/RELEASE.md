@@ -18,13 +18,17 @@ so they can't be run from a Claude cloud session. Run them from your own machine
   needs the server deployed with its database, and the email templates changed
   (`supabase/README.md`). Settings are baked in and cached: for a local export
   after switching profile, add `--clear`.
-- App icon is 1024×1024, no alpha (Apple-compliant). `expo-doctor` 21/21, typecheck + lint clean.
+- App icon and launch screen come from `assets/icon.svg` (`node scripts/icons.mjs`).
+- Permission texts, privacy manifest, French permission texts and iPhone-only layout are in
+  `app.json`. SDK 57 builds with Xcode 26.6 on EAS, which meets Apple's Xcode 26 minimum.
+- **`live-store`** is the `live` profile packaged for TestFlight and the App Store.
+- Listing text (`store.config.json`), screenshots and answers for App Store Connect: `store/README.md`.
 
 ## Prerequisites (one-time)
 
 1. **Apple Developer Program** membership (paid, US$99/yr) on your Apple ID.
    The build also turns on Sign in with Apple for the app. The button stays hidden until
-   it is set up in Supabase (`supabase/README.md`, which lists one step left before the store).
+   it is set up in Supabase (`supabase/README.md`).
 2. An **Expo account** (free) — https://expo.dev.
 3. `eas-cli` on your machine: `npm i -g eas-cli` (or prefix every command with `npx eas-cli@latest`).
 
@@ -74,12 +78,11 @@ the app onto testers' phones now. A **public** release is different and has a re
   issuing authority** is routinely rejected. A public launch needs the issuing authority's
   sign-off — the same "data agreement" the business model treats as the keystone. Until then,
   keep `EXPO_PUBLIC_PROTOTYPE=true` and distribute via TestFlight only.
-- Bump `version` in `app.json` to `1.0.0`, add App Store screenshots, privacy policy URL,
-  and complete the App Privacy questionnaire.
+- Then follow `store/README.md`.
 
 ## Notes
 
-- `version` (`0.1.0`) is the user-facing version string; the iOS build number is
+- `version` (`1.0.0`) is the user-facing version string; the iOS build number is
   auto-incremented remotely by EAS (`appVersionSource: remote`, `autoIncrement: true`).
 - `npm audit` reports transitive-dependency advisories typical of a React Native tree. Don't
   run `npm audit fix --force` — it pulls in breaking major versions. Address real ones case by case.

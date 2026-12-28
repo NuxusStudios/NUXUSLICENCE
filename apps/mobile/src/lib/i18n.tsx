@@ -33,7 +33,7 @@ const en = {
   licenceNumber: 'Licence number',
   dateOfBirth: 'Date of birth (YYYY-MM-DD)',
   regStep2: 'Verify it’s you',
-  regStep2Body: 'Scan the front of your card, then take a quick selfie. We compare it to the photo on file. This replaces the in-person visit.',
+  regStep2Body: 'Scan the front of your card, then take a quick selfie. This replaces the in-person visit. In this test version both steps are simulated: no photo is taken.',
   scanDocument: 'Scan licence card',
   takeSelfie: 'Take selfie (liveness check)',
   scanned: 'Captured',
@@ -171,8 +171,6 @@ const en = {
   // payment
   payTitle: 'Payment',
   amount: 'Amount',
-  payWithApple: 'Pay with Apple Pay',
-  payWithGoogle: 'Pay with Google Pay',
   payWithCard: 'Pay by card',
   payWithInterac: 'Interac Debit',
   cardNumber: 'Card number',
@@ -231,7 +229,7 @@ const en = {
   revokeConfirm: 'All QR codes shown so far will stop working. Continue?',
   revoked_done: 'Wallet revoked.',
   privacy: 'Privacy',
-  privacyBody: 'Your data stays with the issuing ministries. This app shows it to you and shares only what you choose, each time you choose.',
+  privacyBody: 'Nothing is shared unless you choose to. A QR code shows only what you picked, and you can see every check.',
   version: 'Version',
   revokeNow: 'Revoke all QR codes',
   demoTools: 'Demo',
@@ -269,7 +267,7 @@ const fr: Partial<Record<TKey, string>> = {
   licenceNumber: 'Numéro de permis',
   dateOfBirth: 'Date de naissance (AAAA-MM-JJ)',
   regStep2: 'Confirmez votre identité',
-  regStep2Body: 'Numérisez le recto de votre carte, puis prenez un égoportrait. Cela remplace la visite en personne.',
+  regStep2Body: 'Numérisez le recto de votre carte, puis prenez un égoportrait. Cela remplace la visite en personne. Dans cette version d’essai, les deux étapes sont simulées : aucune photo n’est prise.',
   scanDocument: 'Numériser la carte',
   takeSelfie: 'Prendre un égoportrait (détection du vivant)',
   scanned: 'Capturé',
@@ -392,8 +390,6 @@ const fr: Partial<Record<TKey, string>> = {
   blockedRenewal: 'Les contraventions en retard bloquent le renouvellement de la plaque.',
   payTitle: 'Paiement',
   amount: 'Montant',
-  payWithApple: 'Payer avec Apple Pay',
-  payWithGoogle: 'Payer avec Google Pay',
   payWithCard: 'Payer par carte',
   payWithInterac: 'Débit Interac',
   cardNumber: 'Numéro de carte',
@@ -447,7 +443,7 @@ const fr: Partial<Record<TKey, string>> = {
   simulateTicketBody: 'Faites comme si une caméra venait de capter l’une de vos plaques. La contravention arrive automatiquement dans votre compte.',
   simulatedTicket: 'Nouvelle contravention ajoutée pour la plaque',
   viewTicket: 'Voir la contravention',
-  privacyBody: 'Vos données restent auprès des ministères émetteurs. L’application vous les montre et ne partage que ce que vous choisissez, chaque fois.',
+  privacyBody: 'Rien n’est partagé sans votre choix. Un code QR ne montre que ce que vous avez sélectionné, et vous voyez chaque vérification.',
 };
 
 export type Lang = 'en' | 'fr';

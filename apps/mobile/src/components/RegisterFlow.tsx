@@ -5,6 +5,7 @@ import { PasswordRules, Steps } from './kit';
 import { Button, Card, Field, IconTile, Notice, PressScale, Screen, Txt, type IconName } from './ui';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { LegalNote } from './LegalNote';
 import { DEMO_MODE } from '../lib/config';
 import { useI18n } from '../lib/i18n';
 import { passwordOk, pinProblem } from '../lib/shared/platform';
@@ -134,9 +135,12 @@ export function RegisterFlow({ linking = false }: { linking?: boolean }) {
           {linking ? (
             <Button title={t('signOut')} variant="ghost" size="md" onPress={() => void signOut()} />
           ) : (
-            <Txt v="caption" faint style={{ textAlign: 'center' }}>
-              {t('regDemoHint')}
-            </Txt>
+            <>
+              <Txt v="caption" faint style={{ textAlign: 'center' }}>
+                {t('regDemoHint')}
+              </Txt>
+              <LegalNote />
+            </>
           )}
         </>
       )}

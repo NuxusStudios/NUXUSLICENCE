@@ -88,8 +88,8 @@ export default function Welcome() {
       'card',
       tr('Electronic payments', 'Paiements électroniques'),
       tr(
-        'Pay tickets, renewals and service fees with Apple Pay, Google Pay, Interac or card, and track every receipt.',
-        'Payez contraventions, renouvellements et frais avec Apple Pay, Google Pay, Interac ou carte, et retrouvez chaque reçu.',
+        'Pay tickets, renewals and service fees by card or Interac, and track every receipt.',
+        'Payez contraventions, renouvellements et frais par carte ou Interac, et retrouvez chaque reçu.',
       ),
     ],
     [
@@ -120,7 +120,7 @@ export default function Welcome() {
     [
       'chatbubbles',
       tr('Support', 'Soutien'),
-      tr('Help centre, suggestions and a contact centre.', 'Centre d’aide, suggestions et centre d’appels.'),
+      tr('Help centre, suggestions and a support page.', 'Centre d’aide, suggestions et page d’assistance.'),
     ],
   ];
   const guest: [IconName, string, string][] = [

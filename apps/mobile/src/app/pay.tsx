@@ -5,6 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { Check, ResultPanel } from '../components/kit';
 import { Button, Card, Divider, Field, ListItem, Notice, Row, Screen, Txt } from '../components/ui';
 import { api, type PaymentInput } from '../lib/api';
+import { IS_PROTOTYPE } from '../lib/config';
 import { METHOD, dateTime, money } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { cardBrand } from '../lib/shared/platform';
@@ -32,10 +33,10 @@ function formatCard(input: string): string {
 }
 
 /**
- * Payment sheet. In production the wallet buttons hand off to Apple Pay /
- * Google Pay (e.g. via @stripe/stripe-react-native PlatformPay or the
- * acquirer's SDK) and pass the resulting single-use token to the API. Here the
- * token is simulated; card number 4000 0000 0000 0002 simulates a decline.
+ * Payment sheet. The token is simulated; card number 4000 0000 0000 0002
+ * simulates a decline. Apple Pay and Google Pay buttons belong here only once a
+ * payment processor is connected: Apple rejects an app whose Apple Pay button
+ * doesn't open the real Apple Pay sheet (App Store guideline 4.9).
  */
 export default function Pay() {
   const params = useLocalSearchParams<Params>();
@@ -112,8 +113,11 @@ export default function Pay() {
       </View>
       {error && <Notice tone="danger">{error}</Notice>}
 
-      {Platform.OS === 'ios' && <Button title={t('payWithApple')} variant="black" icon="logo-apple" onPress={() => pay('apple_pay')} loading={busy === 'apple_pay'} disabled={!!busy} />}
-      {Platform.OS === 'android' && <Button title={t('payWithGoogle')} variant="black" icon="logo-google" onPress={() => pay('google_pay')} loading={busy === 'google_pay'} disabled={!!busy} />}
+      {IS_PROTOTYPE && (
+        <Notice tone="info">
+          {tr('Practice payment: no card is charged. Please don’t enter a real card number; use 4242 4242 4242 4242.', 'Paiement d’essai : aucune carte n’est débitée. N’entrez pas un vrai numéro de carte; utilisez 4242 4242 4242 4242.')}
+        </Notice>
+      )}
       <Button title={t('payWithInterac')} variant="secondary" icon="swap-horizontal" onPress={() => pay('interac')} loading={busy === 'interac'} disabled={!!busy} />
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, marginVertical: space.xs }}>

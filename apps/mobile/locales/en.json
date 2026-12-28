@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Polis Pass uses the camera to scan the QR code on someone's digital document, so you can check that it is genuine.",
+    "NSFaceIDUsageDescription": "Polis Pass uses Face ID to unlock the app, so only you can open your documents."
+  }
+}

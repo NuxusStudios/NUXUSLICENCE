@@ -32,6 +32,8 @@ Fill in `submit.production` in `eas.json` first: the App Store Connect app id, a
 
 ## Store listing checklist
 
+For Apple, use [`apps/mobile/store/README.md`](../apps/mobile/store/README.md); it has the answers ready. The points below also apply to Google Play.
+
 - **Privacy:** App Store privacy nutrition label and Google Play Data safety form. The data collected includes name, DOB, address, government ID numbers, photos (selfie for IDV), payment info (handled by the processor), and device push tokens.
 - **Permissions copy:** camera (document scan + QR verification) and Face ID are already in `app.json`.
 - **Encryption export:** `ITSAppUsesNonExemptEncryption: false` is set because only standard HTTPS/OS crypto is used. Re-check if you add custom crypto.

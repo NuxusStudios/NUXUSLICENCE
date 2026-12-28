@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Field, Notice, Screen, Txt } from '../../components/ui';
+import { LegalNote } from '../../components/LegalNote';
 import { SocialSignIn } from '../../components/SocialSignIn';
 import { useAuth } from '../../lib/auth';
 import { useI18n } from '../../lib/i18n';
@@ -77,6 +78,7 @@ function EmailCodeSignIn() {
             {tr('No password needed', 'Aucun mot de passe requis')}
           </Txt>
         </View>
+        <LegalNote />
       </Screen>
     );
   }

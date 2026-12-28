@@ -92,6 +92,8 @@ export interface SupabaseUser {
   /** Supabase auth user id (the token subject). */
   userId: string;
   email?: string;
+  /** When they last proved who they are (code, Apple, Google), in seconds. Refreshing a session doesn't change it. */
+  signedInAt?: number;
 }
 
 let supabaseJwks: ReturnType<typeof createRemoteJWKSet> | undefined;
@@ -104,7 +106,12 @@ export async function verifySupabaseToken(token: string): Promise<SupabaseUser> 
     audience: 'authenticated',
   });
   if (!payload.sub) throw new Error('missing subject');
-  return { userId: payload.sub, email: typeof payload.email === 'string' ? payload.email : undefined };
+  const times = (Array.isArray(payload.amr) ? payload.amr : []).map((m: { timestamp?: unknown }) => m?.timestamp).filter((t): t is number => typeof t === 'number');
+  return {
+    userId: payload.sub,
+    email: typeof payload.email === 'string' ? payload.email : undefined,
+    signedInAt: times.length ? Math.max(...times) : undefined,
+  };
 }
 
 // ---------------------------------------------------------------------------

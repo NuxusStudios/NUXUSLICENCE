@@ -1,0 +1,74 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-CA": {
+        "title": "Polis Pass",
+        "subtitle": "Licence, permits and tickets",
+        "description": "Keep your driver's licence, health card and vehicle permits on your phone, and handle the paperwork that goes with them.\n\nYOUR DOCUMENTS\n• See your licence, health card and vehicle permits in one place\n• Show a QR code that shares only what you choose, such as proof of age\n• See every time someone checked your ID\n• Lost your phone? Stop every code it ever showed from another device\n\nTICKETS\n• See tickets linked to your plates, and look up a paper ticket by its number\n• Pay or dispute one, and follow what happens next\n\nSERVICES\n• Renew a plate, request a certificate or book a visit\n• Follow each request from start to finish\n• Sign a document with your PIN\n\nPRIVATE BY DESIGN\n• Lock the app with Face ID\n• No ads and no tracking\n• Delete your account in the app at any time\n\nIn English and French, with light and dark modes.",
+        "keywords": [
+          "driver",
+          "health card",
+          "plate",
+          "renewal",
+          "digital ID",
+          "wallet",
+          "parking",
+          "fine",
+          "vehicle",
+          "Ontario"
+        ],
+        "releaseNotes": "First version.",
+        "promoText": "Your licence, permits and tickets in one private app.",
+        "marketingUrl": "https://polispass.com/",
+        "supportUrl": "https://polispass.com/support.html",
+        "privacyPolicyUrl": "https://polispass.com/privacy.html"
+      },
+      "fr-CA": {
+        "title": "Polis Pass",
+        "subtitle": "Permis, plaques et amendes",
+        "description": "Gardez votre permis de conduire, votre carte Santé et vos certificats d'immatriculation sur votre téléphone, et réglez les démarches qui vont avec.\n\nVOS DOCUMENTS\n• Voyez votre permis, votre carte Santé et vos certificats au même endroit\n• Montrez un code QR qui ne partage que ce que vous choisissez, comme une preuve d'âge\n• Voyez chaque vérification de votre identité\n• Téléphone perdu? Annulez à distance tous les codes qu'il a montrés\n\nCONTRAVENTIONS\n• Voyez les contraventions liées à vos plaques, ou cherchez un avis papier par son numéro\n• Payez ou contestez, puis suivez la suite\n\nSERVICES\n• Renouvelez une plaque, demandez un certificat ou prenez rendez-vous\n• Suivez chaque demande du début à la fin\n• Signez un document avec votre NIP\n\nCONÇU POUR LA VIE PRIVÉE\n• Verrouillez l'application avec Face ID\n• Aucune publicité, aucun suivi\n• Supprimez votre compte dans l'application en tout temps\n\nEn français et en anglais, en mode clair ou sombre.",
+        "keywords": [
+          "conduire",
+          "carte Santé",
+          "immatriculation",
+          "stationnement",
+          "identité",
+          "portefeuille",
+          "Ontario"
+        ],
+        "releaseNotes": "Première version.",
+        "promoText": "Permis, certificats et contraventions dans une seule application privée.",
+        "marketingUrl": "https://polispass.com/fr.html",
+        "supportUrl": "https://polispass.com/support-fr.html",
+        "privacyPolicyUrl": "https://polispass.com/privacy-fr.html"
+      }
+    },
+    "categories": [
+      "UTILITIES",
+      "PRODUCTIVITY"
+    ],
+    "advisory": {
+      "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+      "contests": "NONE",
+      "gamblingSimulated": "NONE",
+      "horrorOrFearThemes": "NONE",
+      "matureOrSuggestiveThemes": "NONE",
+      "medicalOrTreatmentInformation": "NONE",
+      "profanityOrCrudeHumor": "NONE",
+      "sexualContentGraphicAndNudity": "NONE",
+      "sexualContentOrNudity": "NONE",
+      "violenceCartoonOrFantasy": "NONE",
+      "violenceRealistic": "NONE",
+      "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+      "ageRatingOverride": "NONE",
+      "koreaAgeRatingOverride": "NONE",
+      "gambling": false,
+      "unrestrictedWebAccess": false,
+      "kidsAgeBand": null
+    },
+    "release": {
+      "automaticRelease": false
+    }
+  }
+}

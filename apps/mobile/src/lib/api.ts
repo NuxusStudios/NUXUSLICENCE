@@ -126,7 +126,7 @@ export const api = {
 
   me: () => request<Me>('GET', '/v1/me'),
   updateMe: (body: { language?: 'en' | 'fr'; phone?: string }) => request<{ ok: true }>('PATCH', '/v1/me', body),
-  deleteAccount: (pin?: string) => request<{ ok: true }>('DELETE', '/v1/me', { pin }),
+  deleteAccount: (proof: { pin?: string; forgotPin?: boolean; appleCode?: string }) => request<{ ok: true; appleRevoked?: boolean }>('DELETE', '/v1/me', proof),
   registerPushToken: (token: string) => request<{ ok: true }>('POST', '/v1/me/push-tokens', { token }),
   accessLog: () => request<AccessLogEntry[]>('GET', '/v1/me/access-log'),
   revokeWallet: () => request<{ ok: true }>('POST', '/v1/me/revoke-wallet', {}),

@@ -4,6 +4,7 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import { z, ZodError } from 'zod';
 import { randomInt, timingSafeEqual } from 'node:crypto';
+import { revokeAppleSignIn } from './apple.js';
 import { AttemptLimiter } from './attempts.js';
 import { config, type CameraPartner } from './config.js';
 import {
@@ -953,14 +954,27 @@ export async function buildApp(opts: AppOptions = {}) {
       return { ok: true };
     });
 
-    /** Close the account for good. Confirmed with the PIN when one is set. */
+    /**
+     * Close the account for good. Confirmed with the PIN when one is set, or, for
+     * someone who forgot it, by having signed in again in the last 10 minutes.
+     */
     secure.delete('/v1/me', async (req) => {
-      const { pin } = z.object({ pin: z.string().optional() }).parse(req.body ?? {});
+      const { pin, forgotPin, appleCode } = z.object({ pin: z.string().optional(), forgotPin: z.boolean().optional(), appleCode: z.string().max(2000).optional() }).parse(req.body ?? {});
       const account = me(req);
-      if (account.pinHash) await requirePin(req, pin);
+      if (account.pinHash && forgotPin) {
+        const user = config.supabase.enabled ? await verifySupabaseToken(req.headers.authorization!.slice(7)).catch(() => undefined) : undefined;
+        if (!user?.signedInAt || Date.now() / 1000 - user.signedInAt > 600) throw new HttpError(403, 'sign_in_again', 'Sign out, sign in again, then delete your account within 10 minutes.');
+      } else if (account.pinHash) await requirePin(req, pin);
+      // Someone's right to leave doesn't depend on Apple answering.
+      const appleRevoked = appleCode
+        ? await revokeAppleSignIn(appleCode).then(
+            () => true,
+            (err) => (req.log.error({ err }, 'could not cancel Sign in with Apple'), false),
+          )
+        : undefined;
       if (opts.deleteAccount) await opts.deleteAccount(account.id);
       else store.removeAccount(account.id);
-      return { ok: true };
+      return { ok: true, appleRevoked };
     });
 
     secure.post('/v1/me/push-tokens', async (req) => {

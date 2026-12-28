@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Accordion, Chip, ChipRow, SearchField, Widget } from '../../components/kit';
 import { Divider, ListItem, Screen, Txt } from '../../components/ui';
 import { useI18n } from '../../lib/i18n';
+import { PAGES, openPage } from '../../lib/links';
 import { FAQ, type Faq } from '../../lib/shared/platform';
 
 /** Help centre (Sanad: FAQ, Rating & Complaints, call centre, stations). */
 export default function Help() {
-  const { tr, pick } = useI18n();
+  const { tr, pick, lang } = useI18n();
   const [topic, setTopic] = useState<Faq['topic'] | 'all'>('all');
   const [query, setQuery] = useState('');
   const topics: Record<Faq['topic'] | 'all', string> = {
@@ -57,7 +58,7 @@ export default function Help() {
         <Divider inset={52} />
         <ListItem icon="star" title={tr('Rate your experience', 'Évaluez votre expérience')} onPress={() => router.push('/help/rate')} />
         <Divider inset={52} />
-        <ListItem icon="call" title={tr('Contact centre', 'Centre d’appels')} subtitle="1-800-555-0199 (demo)" onPress={() => void Linking.openURL('tel:18005550199')} />
+        <ListItem icon="help-buoy" title={tr('Support page', 'Page d’assistance')} subtitle="polispass.com" onPress={() => openPage(PAGES.support(lang))} />
         <Divider inset={52} />
         <ListItem icon="location" title={tr('Find a location', 'Trouver un bureau')} subtitle={tr('ServiceOntario and DriveTest', 'ServiceOntario et TestVolant')} onPress={() => router.push('/locations')} />
       </Widget>
@@ -66,6 +67,8 @@ export default function Help() {
         <ListItem icon="information-circle" title={tr('About Polis Pass', 'À propos de Polis Pass')} onPress={() => router.push('/help/about')} />
         <Divider inset={52} />
         <ListItem icon="lock-closed" title={tr('Privacy policy', 'Politique de confidentialité')} onPress={() => router.push('/help/privacy')} />
+        <Divider inset={52} />
+        <ListItem icon="document-text" title={tr('Terms of use', 'Conditions d’utilisation')} onPress={() => openPage(PAGES.terms(lang))} />
       </Widget>
     </Screen>
   );
