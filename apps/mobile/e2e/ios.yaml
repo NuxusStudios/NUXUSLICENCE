@@ -23,10 +23,11 @@ appId: com.polispass.app
 - takeScreenshot: 3-home
 - tapOn: 'Documents, tab, .*'
 - extendedWaitUntil:
-    visible: '.*T7654-32109-80514.*'
+    visible: '.*find a document.*'
     timeout: 20000
 - takeScreenshot: 4-documents
-- tapOn: '.*T7654-32109-80514.*'
+# The card is read out by its name alone.
+- tapOn: "Driver's licence"
 - extendedWaitUntil:
     visible: '.*Show QR to verify.*'
     timeout: 20000
@@ -37,7 +38,10 @@ appId: com.polispass.app
     timeout: 20000
 - takeScreenshot: 6-qr
 - tapOn: '.*Done.*'
-- tapOn: '.*[Bb]ack.*'
+# Swipe from the left edge: back.
+- swipe:
+    start: 0%,60%
+    end: 90%,60%
 - tapOn: 'Tickets, tab, .*'
 - extendedWaitUntil:
     visible: '.*Pay all.*'

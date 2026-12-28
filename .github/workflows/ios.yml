@@ -91,7 +91,7 @@ jobs:
           xcrun simctl io booted screenshot shots/0-launch.png
           curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null
           cd shots
-          MAESTRO_CLI_NO_ANALYTICS=1 ~/.maestro/bin/maestro test ../e2e/ios.yaml 2>&1 | tee "$LOG" || touch failed
+          MAESTRO_CLI_NO_ANALYTICS=1 ~/.maestro/bin/maestro test ../e2e/ios.yaml 2>&1 | tee "$LOG" || { touch failed; ~/.maestro/bin/maestro hierarchy > hierarchy.json 2>/dev/null || true; }
       - name: Save the pictures
         if: matrix.target == 'simulator' && !cancelled()
         working-directory: apps/mobile/shots
