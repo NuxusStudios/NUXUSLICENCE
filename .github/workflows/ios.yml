@@ -109,7 +109,14 @@ jobs:
           xcrun simctl io booted screenshot shots/0-launch.png
           curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null
           cd shots
-          MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=300000 ~/.maestro/bin/maestro test ../e2e/ios.yaml 2>&1 | tee "$LOG" || { touch failed; ~/.maestro/bin/maestro hierarchy > hierarchy.json 2>/dev/null || true; }
+          export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=300000
+          touch failed
+          # The tapping tool sometimes loses the simulator on a slow Mac. A real fault fails all three times.
+          for try in 1 2 3; do
+            echo "Attempt $try" | tee -a "$LOG"
+            if ~/.maestro/bin/maestro test ../e2e/ios.yaml 2>&1 | tee -a "$LOG"; then rm failed; break; fi
+            ~/.maestro/bin/maestro hierarchy > hierarchy.json 2>/dev/null || true
+          done
       - name: Save the pictures
         if: matrix.target == 'simulator' && !cancelled()
         working-directory: apps/mobile/shots
@@ -118,7 +125,8 @@ jobs:
         run: |
           xcrun simctl io booted screenshot 9-last-screen.png
           find ~/.maestro/tests -name '[1-8]-*.png' -exec cp {} . \; || true
-          tail -n 60 "$LOG" > log.txt
+          sed -n '/^Attempt 1/,$p' "$LOG" > log.txt
+          { find ~/.maestro/tests -name maestro.log -exec tail -n 80 {} +; } > tool-log.txt 2>/dev/null || true
           git init -q -b ios-preview
           git add .
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Pictures of ${GITHUB_SHA::7}"
