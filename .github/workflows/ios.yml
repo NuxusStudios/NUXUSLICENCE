@@ -1,0 +1,131 @@
+# Builds the iPhone app on GitHub's Macs. No Expo account needed.
+#
+# - Every push that touches the app builds it twice: for a real iPhone (unsigned),
+#   and for a simulated one, where it is opened, tapped through and photographed.
+#   The pictures replace the contents of the `ios-preview` branch.
+# - A tag named testflight-<anything> signs the app and sends it to TestFlight.
+#   That needs an Apple Developer membership and four repository secrets:
+#   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 (an App Store Connect
+#   API key with the Admin role).
+#
+# This repository is public, so logs are too. Never upload a signed build as an
+# artifact here.
+name: iPhone app
+
+on:
+  push:
+    branches: [main, credential-templates]
+    paths: ['apps/mobile/**', '.github/workflows/ios.yml']
+    tags: ['testflight-*']
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+  EXPO_NO_TELEMETRY: '1'
+
+defaults:
+  run:
+    working-directory: apps/mobile
+    shell: bash -eo pipefail {0}
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: write # the simulator build saves its pictures to a branch
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(github.ref_type == 'tag' && '["testflight"]' || '["iphone", "simulator"]') }}
+    env:
+      LOG: /tmp/ios-build.log
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - name: Install
+        run: npm ci 2>&1 | tee "$LOG"
+      - name: Use the production settings from eas.json
+        run: node -p "Object.entries(require('./eas.json').build.production.env).map(([k, v]) => k + '=' + v).join('\n')" >> "$GITHUB_ENV"
+      - name: Generate the iPhone project
+        run: |
+          npx expo prebuild --platform ios 2>&1 | tee "$LOG"
+          test -d ios/Pods
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER" ios/PolisPass/Info.plist
+
+      - name: Build for iPhone
+        if: matrix.target == 'iphone'
+        run: >
+          xcodebuild -workspace ios/PolisPass.xcworkspace -scheme PolisPass -configuration Release
+          -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO > "$LOG" 2>&1
+
+      - name: Build for the simulator
+        if: matrix.target == 'simulator'
+        run: >
+          xcodebuild -workspace ios/PolisPass.xcworkspace -scheme PolisPass -configuration Release
+          -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath build
+          CODE_SIGN_IDENTITY=- > "$LOG" 2>&1
+      - name: Open it and take pictures
+        if: matrix.target == 'simulator'
+        run: |
+          mkdir -p shots
+          xcrun simctl boot 'iPhone 17 Pro Max'
+          xcrun simctl bootstatus 'iPhone 17 Pro Max' > /dev/null
+          xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100
+          xcrun simctl install booted build/Build/Products/Release-iphonesimulator/PolisPass.app
+          xcrun simctl launch booted com.polispass.app
+          sleep 15
+          xcrun simctl io booted screenshot shots/0-launch.png
+          curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null
+          cd shots
+          MAESTRO_CLI_NO_ANALYTICS=1 ~/.maestro/bin/maestro test ../e2e/ios.yaml 2>&1 | tee "$LOG" || touch failed
+      - name: Save the pictures
+        if: matrix.target == 'simulator' && !cancelled()
+        working-directory: apps/mobile/shots
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          xcrun simctl io booted screenshot 9-last-screen.png
+          tail -n 60 "$LOG" > log.txt
+          git init -q -b ios-preview
+          git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Pictures of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" ios-preview
+          test ! -e failed
+
+      - name: Sign and send to TestFlight
+        if: matrix.target == 'testflight'
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          (umask 077; printf '%s' "$KEY" > "$RUNNER_TEMP/key.p8")
+          trap 'rm -f "$RUNNER_TEMP/key.p8"' EXIT
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          xcodebuild archive -workspace ios/PolisPass.xcworkspace -scheme PolisPass -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/PolisPass.xcarchive \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic "${auth[@]}" > "$LOG" 2>&1
+          plutil -create xml1 build/export.plist
+          plutil -insert method -string app-store-connect build/export.plist
+          plutil -insert destination -string upload build/export.plist
+          plutil -insert signingStyle -string automatic build/export.plist
+          plutil -insert teamID -string "$TEAM" build/export.plist
+          xcodebuild -exportArchive -archivePath build/PolisPass.xcarchive -exportOptionsPlist build/export.plist \
+            -exportPath build/export "${auth[@]}" > "$LOG" 2>&1
+
+      - name: Say what went wrong
+        if: failure()
+        run: |
+          { grep -E "error:|Error:|fatal|FAILED" "$LOG" || tail -n 8 "$LOG"; } | awk '!seen[$0]++' | head -8 | cut -c1-600 | sed 's/^/::error::/'

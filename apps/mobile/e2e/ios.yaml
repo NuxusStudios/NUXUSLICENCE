@@ -1,0 +1,38 @@
+# Opens the iPhone app in a simulator and taps through it (.github/workflows/ios.yml).
+appId: com.polispass.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: '.*Sign in.*'
+    timeout: 60000
+- takeScreenshot: 1-welcome
+- tapOn: '.*Sign in.*'
+- extendedWaitUntil:
+    visible: '.*Forgot password.*'
+    timeout: 20000
+- takeScreenshot: 2-sign-in
+- tapOn:
+    text: 'Sign in'
+    above: '.*Forgot password.*'
+    index: 0
+    below: 'Password'
+- extendedWaitUntil:
+    visible: '.*Good (morning|afternoon|evening).*'
+    timeout: 30000
+- takeScreenshot: 3-home
+- tapOn: '.*Documents.*tab.*|Documents'
+- extendedWaitUntil:
+    visible: '.*T7654-32109-80514.*'
+    timeout: 20000
+- takeScreenshot: 4-documents
+- tapOn: '.*T7654-32109-80514.*'
+- extendedWaitUntil:
+    visible: '.*Show QR to verify.*'
+    timeout: 20000
+- takeScreenshot: 5-licence
+- tapOn: '.*Show QR to verify.*'
+- extendedWaitUntil:
+    visible: '.*Code refreshes in.*'
+    timeout: 20000
+- takeScreenshot: 6-qr
