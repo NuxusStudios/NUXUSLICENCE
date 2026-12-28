@@ -144,6 +144,7 @@ function PasswordSignIn() {
           {t('demoHint')}
         </Txt>
       </View>
+      <LegalNote />
     </Screen>
   );
 }
