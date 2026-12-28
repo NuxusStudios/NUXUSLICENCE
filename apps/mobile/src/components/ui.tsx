@@ -1,5 +1,5 @@
 import { Glass, GlassCanvas } from './ui/adjustable-glass-dashboard';
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -95,8 +95,11 @@ export function Screen({
   title,
   subtitle,
   right,
+  scrollRef,
 }: {
   children: ReactNode;
+  /** For a screen that needs to bring something into view. */
+  scrollRef?: Ref<ScrollView>;
   wide?: boolean;
   refreshing?: boolean;
   onRefresh?: () => void;
@@ -108,6 +111,7 @@ export function Screen({
   return (
     <GlassCanvas>
       <ScrollView
+        ref={scrollRef}
         style={{ flex: 1, backgroundColor: 'transparent' }}
         contentContainerStyle={[styles.screen, wide && { maxWidth: 1152 }]}
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={c.textMuted} /> : undefined}

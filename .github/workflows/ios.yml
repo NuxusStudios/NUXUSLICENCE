@@ -54,13 +54,24 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: apps/mobile/package-lock.json
+      # A change to the tap-through test alone doesn't need a new build.
+      - name: Look for an earlier build of the same app
+        id: app
+        if: matrix.target == 'simulator'
+        uses: actions/cache/restore@v4
+        with:
+          path: apps/mobile/build/Build/Products/Release-iphonesimulator/PolisPass.app
+          key: sim-xcode26.6-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/app.json', 'apps/mobile/eas.json', 'apps/mobile/src/**', 'apps/mobile/assets/**', 'apps/mobile/locales/**') }}
       - name: Install
+        if: steps.app.outputs.cache-hit != 'true'
         run: npm ci 2>&1 | tee "$LOG"
       - name: Load the settings from eas.json
+        if: steps.app.outputs.cache-hit != 'true'
         env:
           PROFILE: ${{ startsWith(github.ref_name, 'testflight-live') && 'live' || 'production' }}
         run: node -p "Object.entries(require('./eas.json').build[process.env.PROFILE].env).map(([k, v]) => k + '=' + v).join('\n')" >> "$GITHUB_ENV"
       - name: Generate the iPhone project
+        if: steps.app.outputs.cache-hit != 'true'
         run: |
           npx expo prebuild --platform ios 2>&1 | tee "$LOG"
           test -d ios/Pods
@@ -73,11 +84,17 @@ jobs:
           -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO > "$LOG" 2>&1
 
       - name: Build for the simulator
-        if: matrix.target == 'simulator'
+        if: matrix.target == 'simulator' && steps.app.outputs.cache-hit != 'true'
         run: >
           xcodebuild -workspace ios/PolisPass.xcworkspace -scheme PolisPass -configuration Release
           -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath build
           CODE_SIGN_IDENTITY=- > "$LOG" 2>&1
+      - name: Keep the build for next time
+        if: matrix.target == 'simulator' && steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: apps/mobile/build/Build/Products/Release-iphonesimulator/PolisPass.app
+          key: ${{ steps.app.outputs.cache-primary-key }}
       - name: Open it and take pictures
         if: matrix.target == 'simulator'
         run: |

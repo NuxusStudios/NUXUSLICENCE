@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, Share, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Dimensions, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import QRCode from 'react-native-qrcode-svg';
@@ -41,6 +41,13 @@ export default function CredentialScreen() {
   const [sharing, setSharing] = useState(false);
   const [note, setNote] = useState<string>();
   const [refreshingStatus, setRefreshingStatus] = useState(false);
+  const scroll = useRef<ScrollView>(null);
+  const scrolled = useRef(false);
+
+  function startSharing() {
+    scrolled.current = false;
+    setSharing(true);
+  }
 
   async function refreshStatus() {
     setRefreshingStatus(true);
@@ -90,8 +97,18 @@ export default function CredentialScreen() {
     }
   }
 
+  // The code opens below the fold, even on the largest iPhone: bring it into view once.
+  async function showPanel(y: number) {
+    if (scrolled.current) return;
+    scrolled.current = true;
+    // The panel down to the bottom of the code needs about 740 points of screen; an iPhone SE has 667.
+    const shortBy = Math.max(0, 740 - Dimensions.get('window').height);
+    const reduceMotion = await AccessibilityInfo.isReduceMotionEnabled().catch(() => true);
+    scroll.current?.scrollTo({ y: y - space.sm + shortBy, animated: !reduceMotion });
+  }
+
   return (
-    <Screen>
+    <Screen scrollRef={scroll}>
       {cred.type === 'vehicle_permit' ? (
         <VehiclePermitDocument credential={cred} />
       ) : cred.type === 'driver_licence' ? (
@@ -104,9 +121,11 @@ export default function CredentialScreen() {
       {cred.type !== 'driver_licence' && cred.status !== 'valid' && <Notice tone="danger">{t(cred.status)}</Notice>}
 
       {sharing ? (
-        <Presentation credential={cred} onClose={() => setSharing(false)} />
+        <View onLayout={(e) => void showPanel(e.nativeEvent.layout.y)}>
+          <Presentation credential={cred} onClose={() => setSharing(false)} />
+        </View>
       ) : (
-        <Button title={t('showQr')} icon="qr-code" onPress={() => setSharing(true)} disabled={cred.status !== 'valid'} />
+        <Button title={t('showQr')} icon="qr-code" onPress={startSharing} disabled={cred.status !== 'valid'} />
       )}
 
       <SectionHeader>{t('status')}</SectionHeader>
