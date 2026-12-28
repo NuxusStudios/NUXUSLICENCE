@@ -15,11 +15,15 @@ From apps/mobile run `npm ci` and `EXPO_PUBLIC_DEMO_MODE=true npx expo start --w
 
 The supplied HTML component uses browser elements and Tailwind utilities. To run that original version separately, use a new directory outside the Expo project. Run `npx shadcn@latest init`, choose a new Next.js project with TypeScript and Tailwind CSS, and use the default @ import alias. Keep the generated global stylesheet imported in the root layout. Check components.json for the ui alias and CSS path. Place the supplied browser version in components/ui/web3-bento.tsx under the alias root and the supplied demo in app/page.tsx. Run `npm run dev`. The components/ui folder matches the demo import and keeps shared components outside the route tree.
 
+## Theme
+
+Residents choose System, Light or Dark under Account → Theme or on the Appearance screen (`components/ThemePicker.tsx`). System is the default and follows the device live. The choice is stored in AsyncStorage and applied in `lib/theme.ts`, so components only need `useTheme()` or `useIsDark()`.
+
 ## Adjustable glass
 
 The shared material in `apps/mobile/src/components/ui/adjustable-glass-dashboard.tsx` adapts [Adjustable Glass Dashboard by Automate Flows](https://21st.dev/@automateflows/components/adjustable-glass-dashboard). The primary colour is blue. An abstract blue background generated with Higgsfield (`assets/glass-blue.jpg`) sits behind the screen. Document faces and QR codes keep their original backgrounds.
 
-Open the sliders icon on Home or select Account → Preferences → Glass appearance. Drag or tap the tracks, use the step buttons, or choose a preset. The web preview stores settings in session storage. Native builds use the existing SecureStore adapter. The initial Frosted preset uses 22px blur on web, 30% opacity, 120% saturation, 60% edge lighting and sky tint.
+Open the sliders icon on Home or select Account → Preferences → Appearance. Drag or tap the tracks, use the step buttons, or choose a preset. The web preview stores settings in session storage. Native builds use the existing SecureStore adapter. The initial Frosted preset uses 22px blur on web, 30% opacity, 120% saturation, 60% edge lighting and sky tint.
 
 The web build uses backdrop filters. Native builds use expo-blur. Android 12+ uses a shared blur target per screen. Earlier Android devices use solid panels. On iOS the saturation control adjusts tint strength. Reduced transparency on iOS and supported browsers switches to solid panels.
 

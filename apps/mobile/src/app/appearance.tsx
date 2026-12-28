@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Check, Layers, Minus, Plus } from 'lucide-react-native';
 import { Button, Glass, Screen, Txt } from '../components/ui';
 import { defaults, limits, useGlass } from '../components/ui/adjustable-glass-dashboard';
+import { ThemePicker } from '../components/ThemePicker';
 import { useTheme } from '../lib/theme';
 import { useI18n } from '../lib/i18n';
 
@@ -98,6 +99,10 @@ export default function Appearance() {
   ] as const;
   return (
     <Screen>
+      <Glass style={{ borderRadius: 26, padding: 20, gap: 12 }}>
+        <Txt v="callout">{tr('Theme', 'Thème')}</Txt>
+        <ThemePicker />
+      </Glass>
       <Glass style={{ borderRadius: 26, padding: 24, alignItems: 'center', gap: 10 }}>
         <Layers size={34} color={c.text} />
         <Txt v="strong">
@@ -149,7 +154,7 @@ export default function Appearance() {
             </Pressable>
           ))}
         </View>
-        <Button title={tr('Reset appearance', 'Réinitialiser')} variant="secondary" onPress={() => update(defaults)} />
+        <Button title={tr('Reset glass', 'Réinitialiser le verre')} variant="secondary" onPress={() => update(defaults)} />
       </Glass>
     </Screen>
   );

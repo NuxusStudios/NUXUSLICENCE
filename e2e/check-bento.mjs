@@ -42,7 +42,7 @@ async function run(theme) {
 
     await page.screenshot({ path: SHOTS + 'bento-home-' + path + '-' + theme + '.png' });
   }
-  await page.getByText('Glass appearance', { exact: true }).last().click();
+  await page.getByText('Appearance', { exact: true }).last().click();
   await page.getByText('Live glass preview').waitFor({ timeout: 5000 });
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
   await page.getByText('8 px', { exact: true }).waitFor({ timeout: 3000 });
@@ -56,7 +56,7 @@ async function run(theme) {
   await page.getByText('20 px', { exact: true }).waitFor({ timeout: 3000 });
   await page.getByRole('button', { name: 'Solid', exact: true }).click();
   await page.getByText('32 px', { exact: true }).waitFor({ timeout: 3000 });
-  await page.getByRole('button', { name: 'Reset appearance' }).click();
+  await page.getByRole('button', { name: 'Reset glass' }).click();
   await page.getByText('22 px', { exact: true }).waitFor({ timeout: 3000 });
   await page.waitForFunction(() => JSON.parse(sessionStorage.getItem('civic.glass.v1') || '{}').blur === 22, null, { timeout: 3000 });
   assert.deepEqual(errors, []);

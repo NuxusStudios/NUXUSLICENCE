@@ -1,3 +1,4 @@
+import { ThemePicker } from '../../components/ThemePicker';
 import { useState } from 'react';
 import { Platform, StyleSheet, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -137,8 +138,12 @@ export default function Account() {
         />
       </Widget>
 
+      <Widget title={tr('Theme', 'Thème')} flush>
+        <ThemePicker />
+      </Widget>
+
       <Widget title={tr('Preferences', 'Préférences')}>
-        <ListItem icon="options-outline" title={tr('Glass appearance', 'Apparence du verre')} onPress={go('/appearance')} />
+        <ListItem icon="options-outline" title={tr('Appearance', 'Apparence')} onPress={go('/appearance')} />
         <Divider inset={52} />
         <ListItem icon="notifications" title={tr('Notifications', 'Notifications')} onPress={go('/notifications')} />
         <Divider inset={52} />

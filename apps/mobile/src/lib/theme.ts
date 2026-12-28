@@ -1,4 +1,6 @@
-import { Platform, useColorScheme, type TextStyle } from 'react-native';
+import { useSyncExternalStore } from 'react';
+import { Appearance, Platform, useColorScheme, type TextStyle } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Glass surfaces, one primary accent and a secondary series colour.
 const light = {
@@ -66,6 +68,60 @@ const dark: typeof light = {
 
 export type Theme = typeof light;
 
+export type ThemePreference = 'system' | 'light' | 'dark';
+
+// The resident's theme choice. It isn't sensitive, so it lives in AsyncStorage
+// and outlasts sign-out. `loaded` lets the root layout hold the first frame
+// until the saved choice is known, so the app never flashes the wrong theme.
+const PREFERENCE_KEY = 'polispass.theme.v1';
+let preference: ThemePreference = 'system';
+let loaded = false;
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
+
+function apply(next: ThemePreference) {
+  preference = next;
+  loaded = true;
+  // Keep keyboards, alerts, pickers and scrollbars in step with the app.
+  if (Platform.OS !== 'web') Appearance.setColorScheme(next === 'system' ? 'unspecified' : next);
+  else if (globalThis.document) globalThis.document.documentElement.style.colorScheme = next === 'system' ? '' : next;
+  listeners.forEach((listener) => listener());
+}
+
+if (typeof window !== 'undefined') {
+  AsyncStorage.getItem(PREFERENCE_KEY)
+    .catch(() => null)
+    .then((saved) => {
+      if (!loaded) apply(saved === 'light' || saved === 'dark' ? saved : 'system');
+    });
+}
+
+export function setThemePreference(next: ThemePreference) {
+  apply(next);
+  AsyncStorage.setItem(PREFERENCE_KEY, next).catch(() => undefined);
+}
+
+export function useThemePreference(): ThemePreference {
+  return useSyncExternalStore(
+    subscribe,
+    () => preference,
+    () => 'system' as const,
+  );
+}
+
+export function useThemeLoaded(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => loaded,
+    () => false,
+  );
+}
+
 /** On the web, a host page can force a theme with <html data-theme="dark|light">. */
 function hostTheme(): 'light' | 'dark' | undefined {
   if (Platform.OS !== 'web') return undefined;
@@ -78,13 +134,13 @@ function hostTheme(): 'light' | 'dark' | undefined {
 }
 
 export function useTheme(): Theme {
-  const system = useColorScheme();
-  return (hostTheme() ?? system) === 'dark' ? dark : light;
+  return useIsDark() ? dark : light;
 }
 
 export function useIsDark(): boolean {
+  const chosen = useThemePreference();
   const system = useColorScheme();
-  return (hostTheme() ?? system) === 'dark';
+  return (chosen === 'system' ? (hostTheme() ?? system) : chosen) === 'dark';
 }
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };

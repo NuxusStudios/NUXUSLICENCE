@@ -17,7 +17,7 @@ import { Loading } from '../components/ui';
 import { LockScreen } from '../components/LockScreen';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { I18nProvider, useI18n } from '../lib/i18n';
-import { fonts, useIsDark, useTheme } from '../lib/theme';
+import { fonts, useIsDark, useTheme, useThemeLoaded } from '../lib/theme';
 import { APP_NAME } from '../lib/config';
 import { usePushRegistration } from '../lib/push';
 
@@ -64,7 +64,7 @@ function RootNavigator() {
         <Stack.Screen name="plates" options={{ title: tr('Personalized plates', 'Plaques personnalisées') }} />
         <Stack.Screen name="favourites" options={{ title: tr('Favourites', 'Favoris') }} />
         <Stack.Screen name="cards" options={{ title: tr('Saved cards', 'Cartes enregistrées') }} />
-        <Stack.Screen name="appearance" options={{ title: tr('Glass appearance', 'Apparence du verre') }} />
+        <Stack.Screen name="appearance" options={{ title: tr('Appearance', 'Apparence') }} />
         <Stack.Screen name="notifications" options={{ title: tr('Notifications', 'Notifications') }} />
         <Stack.Screen name="security/password" options={{ title: tr('Change password', 'Changer le mot de passe') }} />
         <Stack.Screen name="security/pin" options={{ title: tr('Digital ID PIN', 'NIP d’identité numérique') }} />
@@ -88,6 +88,7 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  const themeLoaded = useThemeLoaded();
   const [loaded, error] = useFonts({
     Geist_400Regular,
     Geist_500Medium,
@@ -102,7 +103,7 @@ export default function RootLayout() {
       <GlassProvider><I18nProvider>
         <AuthProvider>
           {/* If fonts fail to load the app still runs on system fonts. */}
-          {loaded || error ? <Shell /> : <Loading />}
+          {themeLoaded && (loaded || error) ? <Shell /> : <Loading />}
         </AuthProvider>
       </I18nProvider></GlassProvider>
     </SafeAreaProvider>
