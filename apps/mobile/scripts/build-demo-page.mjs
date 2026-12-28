@@ -45,6 +45,7 @@ const page = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Polis Pass</title>
+<meta name="claude:search" content="Interactive prototype of Polis Pass, a digital wallet app for licences, permits, tickets and services. Sign in with the prefilled demo login, browse documents, and flip a specimen driver's licence. Glass-style bento layout over a photo background. Demo data only; not a valid government document.">
 <meta name="description" content="Prototype digital government wallet: licences, vehicle permits, camera tickets and services in one app. Demo data only.">
 <style>
   /* Full-height app shell for react-native-web; colours follow the app's own theme tokens. */
