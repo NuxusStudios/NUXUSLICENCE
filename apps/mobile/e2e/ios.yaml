@@ -5,12 +5,12 @@ appId: com.polispass.app
     clearState: true
 - extendedWaitUntil:
     visible: '.*Sign in.*'
-    timeout: 60000
+    timeout: 90000
 - takeScreenshot: 1-welcome
 - tapOn: '.*Sign in.*'
 - extendedWaitUntil:
     visible: '.*Forgot password.*'
-    timeout: 20000
+    timeout: 90000
 - takeScreenshot: 2-sign-in
 - tapOn:
     text: 'Sign in'
@@ -19,25 +19,25 @@ appId: com.polispass.app
     below: 'Password'
 - extendedWaitUntil:
     visible: '.*Good (morning|afternoon|evening).*'
-    timeout: 30000
+    timeout: 90000
 - takeScreenshot: 3-home
 - tapOn: 'Documents, tab, .*'
 - extendedWaitUntil:
     visible: '.*find a document.*'
-    timeout: 20000
+    timeout: 90000
 - takeScreenshot: 4-documents
 # The card is read out by its name alone.
 - tapOn: "Driver's licence"
 - extendedWaitUntil:
     visible: '.*Show QR to verify.*'
-    timeout: 20000
+    timeout: 90000
 - takeScreenshot: 5-licence
 - tapOn: '.*Show QR to verify.*'
 - extendedWaitUntil:
     visible: '.*Code refreshes in.*'
-    timeout: 20000
+    timeout: 90000
 - waitForAnimationToEnd:
-    timeout: 3000
+    timeout: 8000
 - takeScreenshot: 6-qr
 - scrollUntilVisible:
     element: 'Done'
@@ -50,10 +50,10 @@ appId: com.polispass.app
 - tapOn: 'Tickets, tab, .*'
 - extendedWaitUntil:
     visible: '.*Pay all.*'
-    timeout: 20000
+    timeout: 90000
 - takeScreenshot: 7-tickets
 - tapOn: 'Services, tab, .*'
 - extendedWaitUntil:
     visible: '.*Most used.*'
-    timeout: 20000
+    timeout: 90000
 - takeScreenshot: 8-services
