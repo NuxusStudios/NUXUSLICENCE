@@ -12,6 +12,7 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 async function run(colorScheme) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme });
   const page = await ctx.newPage();
+  page.setDefaultTimeout(6000);
   page.on('console', (m) => m.type() === 'error' && errors.push(`[${colorScheme}] ${m.text()}`));
   page.on('pageerror', (e) => errors.push(`[${colorScheme}] pageerror: ${e.message}`));
   await page.goto('http://localhost:8090/host');
@@ -24,10 +25,15 @@ async function run(colorScheme) {
     await app.getByRole('link', { name: /back/i }).filter({ visible: true }).first().click();
     await page.waitForTimeout(400);
   };
+  // The demo-only controls sit in a collapsed section.
+  const demoTool = async (name) => {
+    if (!(await btn(name).isVisible())) await btn(/\bDemo\b/).click();
+    await btn(name).click();
+  };
   const pin = async (digits = '2580') => {
     for (const d of digits) await app.getByRole('button', { name: d, exact: true }).filter({ visible: true }).last().click();
   };
-  return { page, app, text, btn, shot, ctx, back, pin };
+  return { page, app, text, btn, shot, ctx, back, pin, demoTool };
 }
 
 let current;
@@ -42,7 +48,7 @@ async function step(name, fn) {
 }
 
 const GREETING = (name) => new RegExp(`(Good (morning|afternoon|evening)), ${name}`);
-const { app, text, btn, shot, page, back, pin } = await run('light');
+const { app, text, btn, shot, page, back, pin, demoTool } = await run('light');
 current = page;
 
 await step('loads at a nested path inside a sandboxed frame (no storage)', async () => {
@@ -82,7 +88,7 @@ await step('licence status is live and reacts to an MTO change', async () => {
   await text('This licence is valid and in good standing.').waitFor();
   await shot('12-licence-status');
   // Simulate MTO reporting a suspension; the app reflects it automatically.
-  await btn('Not valid').click();
+  await demoTool('Not valid');
   await text('This licence is not currently valid to drive.', { exact: false }).waitFor();
   await shot('13-licence-suspended');
   // Restore so later steps are unaffected, then leave the screen.
@@ -92,7 +98,7 @@ await step('licence status is live and reacts to an MTO change', async () => {
 });
 await step('parking ticket: APS timeline and screening-review options', async () => {
   await app.getByRole('tab', { name: /Tickets/ }).click();
-  await btn('Simulate a parking ticket').click();
+  await demoTool('Simulate a parking ticket');
   await text('View ticket').waitFor();
   await btn('View ticket').click();
   await text('Penalty notice #', { exact: false }).waitFor();
@@ -117,7 +123,7 @@ await step('add a paper parking ticket by its number', async () => {
 });
 await step('simulate a red-light camera ticket and open it', async () => {
   await app.getByRole('tab', { name: /Tickets/ }).click();
-  await btn('Simulate a red light camera ticket').click();
+  await demoTool('Simulate a red light camera ticket');
   await text('New camera ticket added for plate', { exact: false }).waitFor();
   await shot('04-simulated');
   await btn('View ticket').click();
