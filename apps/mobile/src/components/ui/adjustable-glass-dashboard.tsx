@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useIsDark, useTheme } from '../../lib/theme';
 import { secureStorage } from '../../lib/storage';
 
-export const defaults = { blur: 22, opacity: 0.3, saturation: 1.2, edge: 0.6, tint: '#84bfff' };
+export const defaults = { blur: 22, opacity: 0.4, saturation: 1.5, edge: 0.8, tint: '#84bfff' };
 export type GlassSettings = typeof defaults;
 export const limits = { blur: [0, 40, 1], opacity: [0.08, 0.9, 0.01], saturation: [0.5, 2, 0.05], edge: [0, 1, 0.05] } as const;
 export function normalize(input: Partial<GlassSettings>) {
@@ -19,7 +19,8 @@ export function normalize(input: Partial<GlassSettings>) {
   if (input.tint && /^#[\da-f]{6}$/i.test(input.tint)) output.tint = input.tint;
   return output;
 }
-const key = 'polispass.glass.v1';
+const key = 'polispass.glass.v2';
+const backdrops = { light: require('../../../assets/glass-light.jpg'), dark: require('../../../assets/glass-dark.jpg') };
 const Material = createContext({ settings: defaults, reduced: false, update: (_patch: Partial<GlassSettings>) => {} });
 const Target = createContext<RefObject<View | null> | undefined>(undefined);
 export const useGlass = () => useContext(Material);
@@ -82,12 +83,12 @@ export function GlassCanvas({ children }: { children: ReactNode }) {
             <View style={[StyleSheet.absoluteFill, Platform.OS === 'android' && { filter: [{ saturate: settings.saturation }] }]}>
               <Image
                 accessible={false}
-                source={require('../../../assets/glass-blue.jpg')}
+                source={dark ? backdrops.dark : backdrops.light}
                 resizeMode="cover"
                 style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
               />
             </View>
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: dark ? 'rgba(7,12,23,.72)' : 'rgba(243,247,253,.34)' }]} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: dark ? 'rgba(6,10,18,.46)' : 'rgba(240,246,255,.36)' }]} />
           </BlurTargetView>
         )}
         {children}
@@ -96,10 +97,18 @@ export function GlassCanvas({ children }: { children: ReactNode }) {
   );
 }
 
-type Props = { children?: ReactNode; style?: StyleProp<ViewStyle>; variant?: 'normal' | 'accent' | 'dock' | 'smoke' };
+type Props = { children?: ReactNode; style?: StyleProp<ViewStyle>; variant?: 'normal' | 'accent' | 'dock' };
+
+/** Light caught on the pane: a bright lip along the top, a soft inner glow and a shaded lower edge. */
+function rim(edge: number, dark: boolean) {
+  return dark
+    ? `inset 0px 1px 0.5px rgba(255,255,255,${edge * 0.34}), inset 0px 0px 22px rgba(170,200,255,${edge * 0.09}), inset 0px -1px 1px rgba(0,0,0,0.42)`
+    : `inset 0px 2px 1.5px rgba(255,255,255,${edge}), inset 0px 0px 20px rgba(255,255,255,${edge * 0.6}), inset 0px -1.5px 1.5px rgba(52,92,158,${edge * 0.3})`;
+}
+
 export function Glass({ children, style, variant = 'normal' }: Props) {
   const c = useTheme();
-  const dark = useIsDark() || variant === 'smoke';
+  const dark = useIsDark();
   const target = useContext(Target);
   const {
     settings: { opacity, blur, edge, tint, saturation },
@@ -108,10 +117,11 @@ export function Glass({ children, style, variant = 'normal' }: Props) {
   const accent = variant === 'accent';
   const dock = variant === 'dock';
   const solid = reduced || (Platform.OS === 'android' && (Number(Platform.Version) < 31 || !target));
-  const color = accent ? c.primary : variant === 'smoke' ? '#0F1C36' : c.surface;
-  const alpha = solid ? 1 : accent ? 0.82 + opacity * 0.18 : dock || variant === 'smoke' ? 0.68 + opacity * 0.32 : opacity;
+  const color = accent ? c.primary : solid || !dark ? c.surface : '#0A0F1A';
+  const alpha = solid ? 1 : accent ? 0.82 + opacity * 0.18 : dock ? 0.55 + opacity * 0.45 : opacity;
   const filter = `blur(${blur}px) saturate(${saturation})`;
   const web = Platform.OS === 'web' && !solid ? ({ backdropFilter: filter, WebkitBackdropFilter: filter } as ViewStyle) : {};
+  const radius = StyleSheet.flatten(style)?.borderRadius;
   return (
     <View
       style={[
@@ -120,9 +130,12 @@ export function Glass({ children, style, variant = 'normal' }: Props) {
         {
           overflow: 'hidden',
           borderWidth: 1,
-          borderColor: solid ? c.border : `rgba(255,255,255,${edge * (dark ? 0.32 : 0.76)})`,
-          borderTopColor: solid ? c.border : `rgba(255,255,255,${edge * (dark ? 0.69 : 1)})`,
-          boxShadow: solid ? 'none' : '0px 12px 34px -17px rgba(16,28,54,0.32)',
+          borderColor: solid ? c.border : `rgba(255,255,255,${edge * (dark ? 0.12 : 0.7)})`,
+          boxShadow: solid
+            ? 'none'
+            : dark
+              ? '0px 14px 34px -14px rgba(0,0,0,0.6)'
+              : '0px 14px 30px -14px rgba(28,72,146,0.36), 0px 2px 6px -2px rgba(28,72,146,0.14)',
         },
       ]}
     >
@@ -143,15 +156,24 @@ export function Glass({ children, style, variant = 'normal' }: Props) {
             pointerEvents="none"
             style={[
               StyleSheet.absoluteFill,
-              { backgroundColor: tint, opacity: (dark ? 0.05 : 0.12) * (Platform.OS === 'ios' ? saturation / 1.2 : 1) },
+              { backgroundColor: tint, opacity: (dark ? 0.05 : 0.08) * (Platform.OS === 'ios' ? saturation / defaults.saturation : 1) },
             ]}
           />
           <LinearGradient
             pointerEvents="none"
-            colors={[`rgba(255,255,255,${edge * (dark ? 0.13 : 0.38)})`, 'transparent', `rgba(255,255,255,${edge * 0.065})`]}
+            colors={[
+              `rgba(255,255,255,${edge * (dark ? 0.1 : 0.42)})`,
+              `rgba(255,255,255,${edge * (dark ? 0.02 : 0.08)})`,
+              `rgba(255,255,255,${edge * (dark ? 0.05 : 0.26)})`,
+            ]}
+            locations={[0, 0.5, 1]}
             start={{ x: 0, y: 0 }}
             end={{ x: 0.85, y: 1 }}
             style={StyleSheet.absoluteFill}
+          />
+          <View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { borderRadius: typeof radius === 'number' ? Math.max(0, radius - 1) : 0, boxShadow: rim(edge, dark) }]}
           />
         </>
       )}

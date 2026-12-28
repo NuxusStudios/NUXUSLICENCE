@@ -55,7 +55,7 @@ export default function Home() {
       <Ionicons name="notifications-outline" size={22} color={c.text} />
       {unread > 0 && (
         <View style={[styles.bellDot, { backgroundColor: c.danger, borderColor: c.surface }]}>
-          <Text style={styles.bellDotText}>{unread}</Text>
+          <Text style={[styles.bellDotText, { color: c.primaryText }]}>{unread}</Text>
         </View>
       )}
     </PressScale>
@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     borderWidth: 2,
   },
-  bellDotText: { color: '#fff', fontSize: 11, fontFamily: fonts.bold },
+  bellDotText: { fontSize: 11, fontFamily: fonts.bold },
   amount: { flexShrink: 1, fontFamily: fonts.monoBold, fontSize: 32, letterSpacing: -1, fontVariant: ['tabular-nums'] },
   monoMd: { fontFamily: fonts.monoBold, fontSize: 24, letterSpacing: -0.6, fontVariant: ['tabular-nums'] },
   eye: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },

@@ -8,6 +8,9 @@ const light = {
   surface: '#FFFFFF',
   control: 'rgba(255,255,255,0.55)',
   surfaceAlt: '#F0F1F3',
+  /** Selected pill inside a glass control. */
+  raised: '#FFFFFF',
+  raisedShadow: '0px 3px 9px -2px rgba(28,72,146,0.32)',
   text: '#0C1020',
   textMuted: '#364051',
   textFaint: '#454E5E',
@@ -37,9 +40,11 @@ const light = {
 
 const dark: typeof light = {
   bg: '#080C14',
-  surface: '#171719',
+  surface: '#121826',
   control: 'rgba(18,24,36,0.52)',
-  surfaceAlt: '#242427',
+  surfaceAlt: '#1C2434',
+  raised: 'rgba(5,8,14,0.78)',
+  raisedShadow: '0px 3px 9px -2px rgba(0,0,0,0.6)',
   text: '#F3F4F8',
   textMuted: '#D9DEE8',
   textFaint: '#C3CAD6',

@@ -213,7 +213,7 @@ export function Divider({ inset = 0 }: { inset?: number }) {
 
 // ---------------------------------------------------------------------------
 export function TabBarBackground() {
-  return <Glass variant="dock" style={StyleSheet.absoluteFill} />;
+  return <Glass variant="dock" style={[StyleSheet.absoluteFill, { borderRadius: 33 }]} />;
 }
 
 // ---------------------------------------------------------------------------
@@ -283,7 +283,7 @@ export function Segmented<T extends string | number>({
 }) {
   const c = useTheme();
   return (
-    <View style={[styles.segmented, { borderColor: c.border }]} accessibilityRole="tablist">
+    <View style={[styles.segmented, { borderColor: c.border, backgroundColor: c.control }]} accessibilityRole="tablist">
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -295,9 +295,9 @@ export function Segmented<T extends string | number>({
             }}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
-            style={[styles.segment, on && { backgroundColor: c.text }]}
+            style={[styles.segment, on && { backgroundColor: c.raised, boxShadow: c.raisedShadow }]}
           >
-            <Text style={[styles.segmentText, { color: on ? c.bg : c.textMuted }]}>{o.label}</Text>
+            <Text style={[styles.segmentText, { color: on ? c.text : c.textMuted }]}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -448,9 +448,12 @@ export function Notice({ tone, children }: { tone: 'danger' | 'warning' | 'succe
   } as const;
   const [bg, fg, icon] = map[tone];
   return (
-    <View style={[styles.notice, { backgroundColor: bg }]} accessibilityRole="alert">
-      <Ionicons name={icon} size={20} color={fg} style={{ marginTop: 1 }} />
-      <Text style={[type.callout, { color: fg, flex: 1 }]}>{children}</Text>
+    <View accessibilityRole="alert">
+      <Glass variant="dock" style={styles.notice}>
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: bg }]} />
+        <Ionicons name={icon} size={20} color={fg} style={{ marginTop: 1 }} />
+        <Text style={[type.callout, { color: fg, flex: 1 }]}>{children}</Text>
+      </Glass>
     </View>
   );
 }
@@ -498,7 +501,7 @@ export function Empty({ icon, text }: { icon: IconName; text: string }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { padding: space.lg, paddingBottom: space.xxl * 2.5, gap: 12, maxWidth: 640, width: '100%', alignSelf: 'center' },
+  screen: { padding: space.lg, paddingBottom: space.xxl * 3.5, gap: 12, maxWidth: 640, width: '100%', alignSelf: 'center' },
   largeHeader: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: 20, borderRadius: 26, borderWidth: 1 },
   card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: 20, gap: space.sm },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.md, marginBottom: -space.xs, paddingHorizontal: 2 },

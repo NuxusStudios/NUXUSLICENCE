@@ -15,9 +15,9 @@ async function run(theme) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(APP);
-  await page.getByText('CivicPass').first().waitFor({ timeout: 30000 });
+  await page.getByText('Polis Pass').first().waitFor({ timeout: 30000 });
   await page.getByRole('button', { name: 'Sign in' }).first().click();
-  await page.getByLabel('Email or licence number', { exact: true }).filter({ visible: true }).first().fill('demo@civicpass.example');
+  await page.getByLabel('Email or licence number', { exact: true }).filter({ visible: true }).first().fill('demo@polispass.com');
   await page.getByLabel('Password', { exact: true }).filter({ visible: true }).first().fill('Demo1234!');
   await page.getByRole('button', { name: 'Sign in' }).last().click();
   await page.getByText('Service activity', { exact: true }).waitFor();
@@ -45,7 +45,7 @@ async function run(theme) {
   await page.getByText('Appearance', { exact: true }).last().click();
   await page.getByText('Live glass preview').waitFor({ timeout: 5000 });
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
-  await page.getByText('8 px', { exact: true }).waitFor({ timeout: 3000 });
+  await page.getByText('10 px', { exact: true }).waitFor({ timeout: 3000 });
   await page.screenshot({ path: SHOTS + 'glass-' + theme + '.png' });
   const track = await page.getByLabel('Blur', { exact: true }).boundingBox();
   assert.ok(track);
@@ -58,7 +58,7 @@ async function run(theme) {
   await page.getByText('32 px', { exact: true }).waitFor({ timeout: 3000 });
   await page.getByRole('button', { name: 'Reset glass' }).click();
   await page.getByText('22 px', { exact: true }).waitFor({ timeout: 3000 });
-  await page.waitForFunction(() => JSON.parse(sessionStorage.getItem('civic.glass.v1') || '{}').blur === 22, null, { timeout: 3000 });
+  await page.waitForFunction(() => JSON.parse(sessionStorage.getItem('polispass.glass.v2') || '{}').blur === 22, null, { timeout: 3000 });
   assert.deepEqual(errors, []);
   await ctx.close();
 }

@@ -86,7 +86,7 @@ export default function Appearance() {
   const { tr } = useI18n();
   const c = useTheme();
   const presets = [
-    [tr('Clear', 'Clair'), { blur: 8, opacity: 0.12, saturation: 1.1, edge: 0.8 }],
+    [tr('Clear', 'Clair'), { blur: 10, opacity: 0.22, saturation: 1.6, edge: 1 }],
     [tr('Frosted', 'Dépoli'), defaults],
     [tr('Solid', 'Opaque'), { blur: 32, opacity: 0.86, saturation: 1, edge: 0.35 }],
   ] as const;
@@ -125,10 +125,11 @@ export default function Appearance() {
                   justifyContent: 'center',
                   borderRadius: 20,
                   minHeight: 44,
-                  backgroundColor: active ? c.text : c.control,
+                  backgroundColor: active ? c.raised : c.control,
+                  boxShadow: active ? c.raisedShadow : 'none',
                 }}
               >
-                <Txt v="caption" color={active ? c.bg : c.text}>
+                <Txt v="caption" color={c.text}>
                   {label}
                 </Txt>
               </Pressable>

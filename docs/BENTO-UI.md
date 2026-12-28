@@ -21,9 +21,9 @@ Residents choose System, Light or Dark under Account → Theme or on the Appeara
 
 ## Adjustable glass
 
-The shared material in `apps/mobile/src/components/ui/adjustable-glass-dashboard.tsx` adapts [Adjustable Glass Dashboard by Automate Flows](https://21st.dev/@automateflows/components/adjustable-glass-dashboard). The primary colour is blue. An abstract blue background generated with Higgsfield (`assets/glass-blue.jpg`) sits behind the screen. Document faces and QR codes keep their original backgrounds.
+The shared material in `apps/mobile/src/components/ui/adjustable-glass-dashboard.tsx` adapts [Adjustable Glass Dashboard by Automate Flows](https://21st.dev/@automateflows/components/adjustable-glass-dashboard). The primary colour is blue. Abstract glass-ribbon backgrounds generated with Higgsfield sit behind the screen, one per theme (`assets/glass-light.jpg`, `assets/glass-dark.jpg`). Each pane layers blur, a thin fill, tint, a diagonal sheen and a lit rim drawn with inset shadows. Selected pills inside glass controls use the `raised` token. The tab bar is a floating glass pill. Document faces and QR codes keep their original backgrounds.
 
-Open the sliders icon on Home or select Account → Preferences → Appearance. Drag or tap the tracks, use the step buttons, or choose a preset. The web preview stores settings in session storage. Native builds use the existing SecureStore adapter. The initial Frosted preset uses 22px blur on web, 30% opacity, 120% saturation, 60% edge lighting and sky tint.
+Open the sliders icon on Home or select Account → Preferences → Appearance. Drag or tap the tracks, use the step buttons, or choose a preset. The web preview stores settings in session storage. Native builds use the existing SecureStore adapter. The initial Frosted preset uses 22px blur on web, 40% opacity, 150% saturation, 80% edge lighting and sky tint.
 
 The web build uses backdrop filters. Native builds use expo-blur. Android 12+ uses a shared blur target per screen. Earlier Android devices use solid panels. On iOS the saturation control adjusts tint strength. Reduced transparency on iOS and supported browsers switches to solid panels.
 

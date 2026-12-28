@@ -132,29 +132,29 @@ export default function Welcome() {
   return (
     <GlassCanvas>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.wrap}>
-        <Glass variant="smoke" style={{ borderRadius: 26, padding: 20, alignItems: 'center' }}>
+        <Glass style={{ borderRadius: 26, padding: 20, alignItems: 'center' }}>
           <View style={styles.heroBrand}>
             <View style={styles.brand}>
-              <View style={styles.logo}>
-                <Ionicons name="shield-checkmark" size={16} color="#fff" />
+              <View style={[styles.logo, { backgroundColor: c.primary, borderColor: c.primary }]}>
+                <Ionicons name="shield-checkmark" size={16} color={c.primaryText} />
               </View>
-              <Text style={styles.brandText}>{APP_NAME}</Text>
+              <Text style={[styles.brandText, { color: c.text }]}>{APP_NAME}</Text>
             </View>
             <PressScale
               onPress={() => setLang(lang === 'en' ? 'fr' : 'en')}
               accessibilityLabel={lang === 'en' ? 'Français' : 'English'}
-              style={styles.langPill}
+              style={[styles.langPill, { backgroundColor: c.control, borderColor: c.border }]}
             >
-              <Text style={styles.langText}>{lang === 'en' ? 'Français' : 'English'}</Text>
+              <Text style={[styles.langText, { color: c.text }]}>{lang === 'en' ? 'Français' : 'English'}</Text>
             </PressScale>
           </View>
-          <Text style={styles.heroTitle}>{t('welcomeHeadline')}</Text>
-          <Text style={styles.heroSubtitle}>{t('appTagline')}</Text>
+          <Text style={[styles.heroTitle, { color: c.text }]}>{t('welcomeHeadline')}</Text>
+          <Text style={[styles.heroSubtitle, { color: c.textMuted }]}>{t('appTagline')}</Text>
 
           <View style={styles.heroActions}>
             <Button title={t('getStarted')} icon="person-add" onPress={() => router.push('/register')} />
-            <PressScale onPress={() => router.push('/sign-in')} accessibilityLabel={t('signIn')} style={styles.heroSecondary}>
-              <Text style={styles.heroSecondaryText}>{t('signIn')}</Text>
+            <PressScale onPress={() => router.push('/sign-in')} accessibilityLabel={t('signIn')} style={[styles.heroSecondary, { backgroundColor: c.control, borderColor: c.border }]}>
+              <Text style={[styles.heroSecondaryText, { color: c.text }]}>{t('signIn')}</Text>
             </PressScale>
           </View>
         </Glass>
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(255,255,255,0.35)',
   },
-  brandText: { color: '#fff', fontFamily: fonts.extrabold, fontSize: 18, letterSpacing: -0.2 },
+  brandText: { fontFamily: fonts.extrabold, fontSize: 18, letterSpacing: -0.2 },
   langPill: {
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -286,8 +286,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.3)',
     backgroundColor: 'rgba(255,255,255,0.06)',
   },
-  langText: { color: '#fff', fontFamily: fonts.semibold, fontSize: 13 },
-  heroTitle: { color: '#F3F7FF', fontFamily: fonts.semibold, fontSize: 32, lineHeight: 41, letterSpacing: -1, textAlign: 'center' },
+  langText: { fontFamily: fonts.semibold, fontSize: 13 },
+  heroTitle: { fontFamily: fonts.semibold, fontSize: 32, lineHeight: 41, letterSpacing: -1, textAlign: 'center' },
   heroSubtitle: {
     color: 'rgba(233,240,255,0.72)',
     fontFamily: fonts.regular,
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroSecondaryText: { color: '#fff', fontFamily: fonts.semibold, fontSize: 16, letterSpacing: -0.1 },
+  heroSecondaryText: { fontFamily: fonts.semibold, fontSize: 16, letterSpacing: -0.1 },
   hero: { height: 250, alignItems: 'center', justifyContent: 'center' },
   fanCard: { position: 'absolute', width: '84%', maxWidth: 360 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.md },

@@ -134,7 +134,7 @@ export function Tile({ icon, label, onPress, badge, width = '25%' }: { icon: Ico
         <IconTile icon={icon} size={48} />
         {badge ? (
           <View style={[styles.tileBadge, { backgroundColor: c.danger, borderColor: c.surface }]}>
-            <Text style={styles.tileBadgeText}>{badge}</Text>
+            <Text style={[styles.tileBadgeText, { color: c.primaryText }]}>{badge}</Text>
           </View>
         ) : null}
       </View>
@@ -167,7 +167,7 @@ export function QuickTile({ icon, label, onPress, badge, highlight }: { icon: Ic
         <Ionicons name={icon} size={22} color={highlight ? c.primaryText : c.accent} />
         {badge ? (
           <View style={[styles.tileBadge, { backgroundColor: c.danger, borderColor: highlight ? 'transparent' : c.surfaceAlt }]}>
-            <Text style={styles.tileBadgeText}>{badge}</Text>
+            <Text style={[styles.tileBadgeText, { color: c.primaryText }]}>{badge}</Text>
           </View>
         ) : null}
       </View>
@@ -680,7 +680,7 @@ const styles = StyleSheet.create({
   docTile: { borderRadius: 26, padding: space.lg, gap: space.sm, minHeight: 138, justifyContent: 'space-between', overflow: 'hidden' },
   docIcon: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   tileBadge: { position: 'absolute', top: -4, right: -6, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: 2 },
-  tileBadgeText: { color: '#fff', fontSize: 10, fontFamily: fonts.bold },
+  tileBadgeText: { fontSize: 10, fontFamily: fonts.bold },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1.5 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   search: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderRadius: 999, paddingHorizontal: space.lg },

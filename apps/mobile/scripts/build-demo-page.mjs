@@ -20,7 +20,7 @@ let js = fs.readFileSync(path.join(jsDir, entry), 'utf8');
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.ttf': 'font/ttf' };
 // Inline the assets the app really uses. Other icon fonts bundled by
 // @expo/vector-icons are never loaded, so they're left as (unused) paths.
-const KEEP = [/\/Fonts\/Ionicons\.[a-f0-9]+\.ttf$/, /\/expo-router\/assets\/.*\.png$/, /\/assets\/glass-blue\.[a-f0-9]+\.jpg$/, /\/@expo-google-fonts\/.*\.ttf$/];
+const KEEP = [/\/Fonts\/Ionicons\.[a-f0-9]+\.ttf$/, /\/expo-router\/assets\/.*\.png$/, /\/assets\/glass-(?:light|dark)\.[a-f0-9]+\.jpg$/, /\/@expo-google-fonts\/.*\.ttf$/];
 let inlined = 0;
 let bytes = 0;
 js = js.replace(/"(\/assets\/[^"]+)"/g, (whole, url) => {
