@@ -21,7 +21,7 @@ appId: com.polispass.app
     visible: '.*Good (morning|afternoon|evening).*'
     timeout: 30000
 - takeScreenshot: 3-home
-- tapOn: '.*Documents.*tab.*|Documents'
+- tapOn: 'Documents, tab, .*'
 - extendedWaitUntil:
     visible: '.*T7654-32109-80514.*'
     timeout: 20000
@@ -36,3 +36,15 @@ appId: com.polispass.app
     visible: '.*Code refreshes in.*'
     timeout: 20000
 - takeScreenshot: 6-qr
+- tapOn: '.*Done.*'
+- tapOn: '.*[Bb]ack.*'
+- tapOn: 'Tickets, tab, .*'
+- extendedWaitUntil:
+    visible: '.*Pay all.*'
+    timeout: 20000
+- takeScreenshot: 7-tickets
+- tapOn: 'Services, tab, .*'
+- extendedWaitUntil:
+    visible: '.*Most used.*'
+    timeout: 20000
+- takeScreenshot: 8-services

@@ -36,9 +36,10 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: c.accent,
         tabBarInactiveTintColor: c.textFaint,
+        // start/end, not left/right: the library sets start and end to 0, and on iPhone those win.
         // The negative margin cancels the tab button's own side padding, so "Documents" fits on narrow phones.
         tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 0.1, marginHorizontal: -5, maxWidth: 80 },
-        tabBarStyle: { position: 'absolute', left: gutter, right: gutter, bottom: Math.max(insets.bottom, 12), borderRadius: 33, backgroundColor: 'transparent', borderTopWidth: 0, elevation: 0, height: 66, paddingTop: 6, paddingBottom: 8, paddingHorizontal: 6 },
+        tabBarStyle: { position: 'absolute', start: gutter, end: gutter, bottom: Math.max(insets.bottom, 12), borderRadius: 33, backgroundColor: 'transparent', borderTopWidth: 0, elevation: 0, height: 66, paddingTop: 6, paddingBottom: 8, paddingHorizontal: 6 },
         tabBarBackground: () => <TabBarBackground />,
       }}
     >

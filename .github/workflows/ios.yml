@@ -99,6 +99,7 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           xcrun simctl io booted screenshot 9-last-screen.png
+          find ~/.maestro/tests -name '[1-8]-*.png' -exec cp {} . \; || true
           tail -n 60 "$LOG" > log.txt
           git init -q -b ios-preview
           git add .
