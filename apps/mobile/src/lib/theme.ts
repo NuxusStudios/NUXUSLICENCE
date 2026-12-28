@@ -1,5 +1,4 @@
 import { Platform, useColorScheme, type TextStyle } from 'react-native';
-import type { CredentialType } from './types';
 
 // Glass surfaces, one primary accent and a secondary series colour.
 const light = {
@@ -66,14 +65,6 @@ const dark: typeof light = {
 };
 
 export type Theme = typeof light;
-
-/** Gradient stops for each kind of document, the same in both themes. */
-export const DOCUMENT_PALETTE: Record<CredentialType, { from: string; to: string; ink: string }> = {
-  driver_licence: { from: '#0E2442', to: '#245A97', ink: '#9CC2F2' },
-  health_card: { from: '#241A40', to: '#5C3F8F', ink: '#C9B4F2' },
-  vehicle_permit: { from: '#0A3236', to: '#1C7470', ink: '#93DCD2' },
-  photo_card: { from: '#23272F', to: '#5A6472', ink: '#C3CCD8' },
-};
 
 /** On the web, a host page can force a theme with <html data-theme="dark|light">. */
 function hostTheme(): 'light' | 'dark' | undefined {

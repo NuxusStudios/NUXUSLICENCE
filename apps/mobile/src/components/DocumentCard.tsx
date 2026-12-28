@@ -5,7 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { IS_PROTOTYPE } from '../lib/config';
 import { cardDate, date } from '../lib/format';
 import { useI18n } from '../lib/i18n';
-import { DOCUMENT_PALETTE, fonts, radius } from '../lib/theme';
+import { fonts, radius } from '../lib/theme';
+import { templateFor, type CardPalette } from '../lib/credentials/templates';
 import type { Credential } from '../lib/types';
 import type { IconName } from './ui';
 
@@ -14,14 +15,6 @@ export const CREDENTIAL_ICON: Record<Credential['type'], IconName> = {
   photo_card: 'person',
   health_card: 'medkit',
   vehicle_permit: 'document-text',
-};
-
-/** Canadian documents carry both official languages, whatever the app language is. */
-const BILINGUAL_TITLE: Record<Credential['type'], [string, string]> = {
-  driver_licence: ["DRIVER'S LICENCE", 'PERMIS DE CONDUIRE'],
-  health_card: ['HEALTH CARD', 'CARTE SANTÉ'],
-  photo_card: ['PHOTO CARD', 'CARTE-PHOTO'],
-  vehicle_permit: ['VEHICLE PERMIT', "CERTIFICAT D'IMMATRICULATION"],
 };
 
 /**
@@ -87,8 +80,7 @@ const WAVES = wavePaths();
 const ROSETTE = rosettePath(VB_W - 64, 70, 60, 22, 30);
 const ROSETTE_INNER = rosettePath(VB_W - 64, 70, 36, 14, 20);
 
-function SecurityPrint({ type, id }: { type: Credential['type']; id: string }) {
-  const pal = DOCUMENT_PALETTE[type];
+function SecurityPrint({ pal, id }: { pal: CardPalette; id: string }) {
   const g = `g_${id}`;
   return (
     <Svg style={StyleSheet.absoluteFill} viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid slice">
@@ -223,6 +215,8 @@ export function DocumentCard({ credential, compact, animated = !compact }: { cre
   const { t, lang } = useI18n();
   const [width, setWidth] = useState(0);
   const { holder } = credential;
+  const { profile, template } = templateFor(credential);
+  const pal = template.palette;
   const isVehicle = credential.type === 'vehicle_permit';
   const valid = credential.status === 'valid';
   const initials = useMemo(() => `${holder.givenNames[0] ?? ''}${holder.surname[0] ?? ''}`.toUpperCase(), [holder]);
@@ -237,7 +231,7 @@ export function DocumentCard({ credential, compact, animated = !compact }: { cre
       accessible
       accessibilityLabel={`${t(credential.type)}, ${holder.givenNames} ${holder.surname}, ${t(credential.status)}, ${t('expires')} ${date(credential.expiresOn, lang)}`}
     >
-      <SecurityPrint type={credential.type} id={credential.id} />
+      <SecurityPrint pal={pal} id={credential.id} />
       {animated && <Sheen width={width} />}
 
       <Canvas width={width}>
@@ -248,11 +242,13 @@ export function DocumentCard({ credential, compact, animated = !compact }: { cre
             <Ionicons name={CREDENTIAL_ICON[credential.type]} size={15} color="#FFFFFF" />
             <View style={{ flexShrink: 1 }}>
               <Text style={styles.docType} numberOfLines={1}>
-                {BILINGUAL_TITLE[credential.type][0]}
+                {template.title[0]}
               </Text>
-              <Text style={styles.docTypeFr} numberOfLines={1}>
-                {BILINGUAL_TITLE[credential.type][1]}
-              </Text>
+              {profile.bilingual && (
+                <Text style={styles.docTypeFr} numberOfLines={1}>
+                  {template.title[1]}
+                </Text>
+              )}
             </View>
           </View>
           <View style={styles.headerRight}>
@@ -339,37 +335,24 @@ export function DocumentCard({ credential, compact, animated = !compact }: { cre
 // Back of the card
 // ---------------------------------------------------------------------------
 
-/** What each licence class allows, in both official languages. */
-const CLASS_TEXT: Record<string, [string, string]> = {
-  G: ['Cars, vans and small trucks; combinations up to 11,000 kg (towed vehicle max. 4,600 kg)', 'Autos, fourgonnettes et petits camions; ensembles jusqu’à 11 000 kg (véh. remorqué max. 4 600 kg)'],
-  G2: ['As class G, with G2 restrictions', 'Comme la catégorie G, avec restrictions de niveau G2'],
-  G1: ['As class G, with G1 restrictions', 'Comme la catégorie G, avec restrictions de niveau G1'],
-  M: ['Motorcycles, including limited-speed motorcycles and mopeds', 'Motocyclettes, y compris à vitesse limitée et cyclomoteurs'],
-  M2: ['As class M, with M2 restrictions', 'Comme la catégorie M, avec restrictions de niveau M2'],
-  M1: ['As class M, with M1 restrictions', 'Comme la catégorie M, avec restrictions de niveau M1'],
-};
-
-/** Condition codes printed in field 12. */
-const CONDITION_TEXT: Record<string, [string, string]> = {
-  X: ['Corrective lenses must be worn', 'Port de verres correcteurs obligatoire'],
-};
-
 /** The reverse side of an identity card. */
 export function DocumentCardBack({ credential }: { credential: Credential }) {
   const [width, setWidth] = useState(0);
+  const { profile, template } = templateFor(credential);
+  const pal = template.palette;
   const classes = (credential.licenceClass ?? '').split(/,\s*/).filter(Boolean);
   const conditions = (credential.conditions ?? []).map((c) => {
     const code = c.split(' ')[0]!;
-    return [code, CONDITION_TEXT[code] ?? [c, c]] as const;
+    return [code, profile.conditions[code] ?? [c, c]] as const;
   });
   return (
     <View
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       style={[styles.card, { aspectRatio: CARD_RATIO, boxShadow: '0px 14px 30px rgba(6, 14, 28, 0.28)' }]}
       accessible
-      accessibilityLabel={`Back of card. ${classes.map((c) => `Class ${c}: ${CLASS_TEXT[c]?.[0] ?? c}`).join('. ')}`}
+      accessibilityLabel={`Back of card. ${classes.map((c) => `Class ${c}: ${profile.licenceClasses[c]?.[0] ?? c}`).join('. ')}`}
     >
-      <SecurityPrint type={credential.type} id={`${credential.id}_back`} />
+      <SecurityPrint pal={pal} id={`${credential.id}_back`} />
       <Canvas width={width}>
         <View style={[styles.inner, { paddingBottom: 0 }]}>
           <View style={styles.backTop}>
@@ -387,8 +370,8 @@ export function DocumentCardBack({ credential }: { credential: Credential }) {
               <View key={c} style={styles.backLine}>
                 <Text style={styles.backCode}>{c}</Text>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.backEn}>{CLASS_TEXT[c]?.[0] ?? `Class ${c}`}</Text>
-                  <Text style={styles.backFr}>{CLASS_TEXT[c]?.[1] ?? `Catégorie ${c}`}</Text>
+                  <Text style={styles.backEn}>{profile.licenceClasses[c]?.[0] ?? `Class ${c}`}</Text>
+                  {profile.bilingual && <Text style={styles.backFr}>{profile.licenceClasses[c]?.[1] ?? `Catégorie ${c}`}</Text>}
                 </View>
               </View>
             ))}
@@ -402,7 +385,7 @@ export function DocumentCardBack({ credential }: { credential: Credential }) {
                     <Text style={styles.backCode}>{code}</Text>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.backEn}>{en}</Text>
-                      <Text style={styles.backFr}>{fr}</Text>
+                      {profile.bilingual && <Text style={styles.backFr}>{fr}</Text>}
                     </View>
                   </View>
                 ))}
