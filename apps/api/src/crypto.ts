@@ -67,7 +67,7 @@ export async function issueAccessToken(accountId: string): Promise<string> {
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(accountId)
     .setIssuer(config.issuer)
-    .setAudience('civicpass-app')
+    .setAudience('polispass-app')
     .setIssuedAt()
     .setExpirationTime(config.accessTokenTtl)
     .sign(sessionSecret);
@@ -76,7 +76,7 @@ export async function issueAccessToken(accountId: string): Promise<string> {
 export async function verifyAccessToken(token: string): Promise<string> {
   const { payload } = await jwtVerify(token, sessionSecret, {
     issuer: config.issuer,
-    audience: 'civicpass-app',
+    audience: 'polispass-app',
   });
   if (!payload.sub) throw new Error('missing subject');
   return payload.sub;
@@ -146,7 +146,7 @@ export async function jwks(): Promise<{ keys: JWK[] }> {
 export async function signPresentation(claims: JWTPayload, ttlSeconds: number): Promise<string> {
   const key = await getSigningKey();
   return new SignJWT(claims)
-    .setProtectedHeader({ alg: 'ES256', kid: key.kid, typ: 'civicpass-vp+jwt' })
+    .setProtectedHeader({ alg: 'ES256', kid: key.kid, typ: 'polispass-vp+jwt' })
     .setIssuer(config.issuer)
     .setIssuedAt()
     .setJti(newId('vp'))
@@ -158,7 +158,7 @@ export async function verifyPresentation(token: string): Promise<JWTPayload> {
   const set = createLocalJWKSet(await jwks());
   const { payload } = await jwtVerify(token, set, {
     issuer: config.issuer,
-    typ: 'civicpass-vp+jwt',
+    typ: 'polispass-vp+jwt',
   });
   return payload;
 }
@@ -166,7 +166,7 @@ export async function verifyPresentation(token: string): Promise<JWTPayload> {
 export async function signDocumentHash(accountId: string, documentSha256: string): Promise<string> {
   const key = await getSigningKey();
   return new SignJWT({ doc: documentSha256 })
-    .setProtectedHeader({ alg: 'ES256', kid: key.kid, typ: 'civicpass-sig+jwt' })
+    .setProtectedHeader({ alg: 'ES256', kid: key.kid, typ: 'polispass-sig+jwt' })
     .setIssuer(config.issuer)
     .setSubject(accountId)
     .setIssuedAt()

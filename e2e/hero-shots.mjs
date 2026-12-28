@@ -8,7 +8,7 @@ async function run(theme) {
   const page = await ctx.newPage();
   await page.addInitScript((t) => document.documentElement.setAttribute('data-theme', t), theme);
   await page.goto(APP);
-  await page.getByText('CivicPass').first().waitFor({ timeout: 30000 });
+  await page.getByText('Polis Pass').first().waitFor({ timeout: 30000 });
   await page.waitForTimeout(1800); // let the lamp beam + rise-in animation settle
   await page.screenshot({ path: `${SHOTS}hero-${theme}.png` });
   await page.screenshot({ path: `${SHOTS}hero-full-${theme}.png`, fullPage: true });

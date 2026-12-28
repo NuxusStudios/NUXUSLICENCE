@@ -96,25 +96,25 @@ export class Store {
   }
 
   finesFor(personId: string): Fine[] {
-    return [...this.fines.values()]
+    return newestFirst(this.fines)
       .filter((f) => f.personId === personId)
       .sort((a, b) => b.issuedAt.localeCompare(a.issuedAt));
   }
 
   inboxFor(accountId: string): InboxMessage[] {
-    return [...this.inbox.values()]
+    return newestFirst(this.inbox)
       .filter((m) => m.accountId === accountId)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
   paymentsFor(accountId: string): Payment[] {
-    return [...this.payments.values()]
+    return newestFirst(this.payments)
       .filter((p) => p.accountId === accountId)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
   requestsFor(accountId: string) {
-    return [...this.serviceRequests.values()].filter((r) => r.accountId === accountId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return newestFirst(this.serviceRequests).filter((r) => r.accountId === accountId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
   appointmentsFor(accountId: string): Appointment[] {
@@ -122,7 +122,7 @@ export class Store {
   }
 
   consentsFor(accountId: string): Consent[] {
-    return [...this.consents.values()].filter((c) => c.accountId === accountId).sort((a, b) => b.requestedAt.localeCompare(a.requestedAt));
+    return newestFirst(this.consents).filter((c) => c.accountId === accountId).sort((a, b) => b.requestedAt.localeCompare(a.requestedAt));
   }
 
   cardsFor(accountId: string): SavedCard[] {
@@ -130,10 +130,15 @@ export class Store {
   }
 
   accessLogFor(accountId: string): AccessLogEntry[] {
-    return [...this.accessLog.values()]
+    return newestFirst(this.accessLog)
       .filter((e) => e.accountId === accountId)
       .sort((a, b) => b.verifiedAt.localeCompare(a.verifiedAt));
   }
+}
+
+/** Newest insertion first, so records created in the same millisecond still list in order. */
+function newestFirst<T>(map: Map<string, T>): T[] {
+  return [...map.values()].reverse();
 }
 
 export function normalizeLicence(n: string): string {

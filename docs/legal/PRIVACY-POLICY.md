@@ -1,4 +1,4 @@
-# CivicPass — Privacy Policy (DRAFT)
+# Polis Pass — Privacy Policy (DRAFT)
 
 > **Draft for privacy/legal review — not yet in force.** For a government
 > deployment this must align with the institution's privacy policy, **FIPPA**
@@ -23,7 +23,7 @@ and complete the services you request. Government data is accessed only under th
 lawful authority / data-sharing agreement with each issuing institution.
 
 ## 3. How sharing works — you decide
-CivicPass does not broadcast your data. When you present a credential, a short-lived
+Polis Pass does not broadcast your data. When you present a credential, a short-lived
 signed claim containing **only what the verifier needs** is created, with your
 approval. You can review and revoke data-sharing consents and, if your device is
 lost, revoke the whole wallet.
@@ -45,7 +45,7 @@ events) are purged automatically.
 
 ## 7. Your rights (FIPPA)
 Access and correction of your records (routed to the issuing institution where they
-own the record), and deletion of your CivicPass account and app-derived data.
+own the record), and deletion of your Polis Pass account and app-derived data.
 
 ## 8. Health information (PHIPA)
 If health-card data is included, it is handled under PHIPA with separate consent and

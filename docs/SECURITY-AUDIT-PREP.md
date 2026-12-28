@@ -1,6 +1,6 @@
 # Security audit & penetration-test prep — draft
 
-> Checklist to get CivicPass ready for an independent security review before any
+> Checklist to get Polis Pass ready for an independent security review before any
 > real-data pilot. Pairs with `SECURITY-ARCHITECTURE` (in the patent folder) and
 > the PIA. Not a certification; a readiness guide.
 

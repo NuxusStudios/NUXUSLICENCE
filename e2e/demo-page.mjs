@@ -1,6 +1,6 @@
 // Clicks through the single-file demo page (npm run build:demo-page) served inside a
 // sandboxed iframe at a nested path, the strictest way it gets hosted. Start
-// the harness first: node e2e/serve-demo-host.mjs apps/mobile/dist-demo/civicpass-demo.html
+// the harness first: node e2e/serve-demo-host.mjs apps/mobile/dist-demo/polis-pass-demo.html
 
 import { chromium } from 'playwright';
 

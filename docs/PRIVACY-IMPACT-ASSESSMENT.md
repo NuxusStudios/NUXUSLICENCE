@@ -1,6 +1,6 @@
 # Privacy Impact Assessment (PIA) — draft
 
-> **Draft for legal/privacy review.** CivicPass is a prototype. A real deployment
+> **Draft for legal/privacy review.** Polis Pass is a prototype. A real deployment
 > handling Ontario government data must complete a PIA with the institution's
 > privacy office under **FIPPA** (and, for any health-card data, **PHIPA**), and
 > likely a Threat Risk Assessment (TRA). This document frames that work; it is not
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-CivicPass is a resident-held digital wallet for Ontario government documents
+Polis Pass is a resident-held digital wallet for Ontario government documents
 (driver's licence, vehicle permit, health card, photo card) and services
 (renewals, address change, ticket payment, appointments). It shows a resident
 their own records and lets them present verifiable claims to third parties.
@@ -55,7 +55,7 @@ their own records and lets them present verifiable claims to third parties.
 
 - **Access**: the app *is* the access mechanism to one's own records.
 - **Correction**: routes to the issuing institution's correction process.
-- **Erasure of the account**: documented erasure job removes the CivicPass account
+- **Erasure of the account**: documented erasure job removes the Polis Pass account
   and derived data; the authoritative registry record is governed by the institution.
 
 ## 6. Open items for the institution's privacy office

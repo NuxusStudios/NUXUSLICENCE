@@ -6,7 +6,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 /** An authorized automated-enforcement partner (processing centre / municipal vendor). */
 export interface CameraPartner {
-  /** Stable partner id, sent in the `x-civicpass-partner` header. */
+  /** Stable partner id, sent in the `x-polispass-partner` header. */
   id: string;
   /** Shared HMAC-SHA256 secret used to sign pushed events. Never logged. */
   secret: string;
@@ -44,7 +44,7 @@ function secret(name: string, devFallback: string): string {
 export const config = {
   port: Number(env('PORT', '4000')),
   host: env('HOST', '0.0.0.0'),
-  issuer: env('ISSUER', 'https://api.civicpass.example'),
+  issuer: env('ISSUER', 'https://api.polispass.com'),
   sessionSecret: secret('SESSION_SECRET', 'dev-only-session-secret-change-me-0123456789'),
   accessTokenTtl: env('ACCESS_TOKEN_TTL', '30m'),
   /** Shared key presented by upstream enforcement systems (camera processing centre). */

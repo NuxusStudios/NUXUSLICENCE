@@ -40,9 +40,9 @@ function signedPost(bodyStr: string, opts: { partner?: typeof PARTNER; ts?: numb
     headers: {
       'x-api-key': config.integrationApiKey,
       'content-type': 'application/json',
-      'x-civicpass-partner': partner.id,
-      'x-civicpass-timestamp': String(ts),
-      'x-civicpass-signature': signature,
+      'x-polispass-partner': partner.id,
+      'x-polispass-timestamp': String(ts),
+      'x-polispass-signature': signature,
     },
     payload: bodyStr,
   });
@@ -84,9 +84,9 @@ describe('live mode: signed partner pushes', () => {
       headers: {
         'x-api-key': config.integrationApiKey,
         'content-type': 'application/json',
-        'x-civicpass-partner': PARTNER.id,
-        'x-civicpass-timestamp': String(ts),
-        'x-civicpass-signature': hmacSha256Hex(PARTNER.secret, `${ts}.${signed}`),
+        'x-polispass-partner': PARTNER.id,
+        'x-polispass-timestamp': String(ts),
+        'x-polispass-signature': hmacSha256Hex(PARTNER.secret, `${ts}.${signed}`),
       },
       payload: tampered,
     });

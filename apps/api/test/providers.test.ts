@@ -37,7 +37,7 @@ describe('snapshot persistence', () => {
     const { mkdtempSync } = await import('node:fs');
     const { tmpdir } = await import('node:os');
     const { join } = await import('node:path');
-    const dir = mkdtempSync(join(tmpdir(), 'civicpass-'));
+    const dir = mkdtempSync(join(tmpdir(), 'polispass-'));
 
     const store = new Store();
     await seed(store);

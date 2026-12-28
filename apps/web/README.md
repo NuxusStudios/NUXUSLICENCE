@@ -24,7 +24,7 @@ Point any static host at this folder (`apps/web`):
 
 - **Netlify / Vercel / Cloudflare Pages** — set the project/publish directory to `apps/web`, no build command.
 - **GitHub Pages** — publish the folder, or copy its contents to the Pages branch.
-- Custom domain (e.g. `civicpass.ca`) — add it in the host's domain settings.
+- Custom domain (e.g. `polispass.com`) — add it in the host's domain settings.
 
 ## Notes
 

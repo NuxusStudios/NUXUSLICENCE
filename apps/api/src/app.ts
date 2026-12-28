@@ -93,7 +93,7 @@ type PaymentBody = z.infer<typeof paymentInput>;
 
 // An *issued* automated-enforcement notice — i.e. after human adjudication at the
 // processing centre, not a raw plate scan. The notice-number / reviewed-at fields
-// make that contract explicit: CivicPass ingests tickets, never surveillance.
+// make that contract explicit: Polis Pass ingests tickets, never surveillance.
 const cameraEventSchema = z.object({
   eventId: z.string().min(1),
   type: z.enum(['red_light', 'speed']),
@@ -228,17 +228,17 @@ export async function buildApp(opts: AppOptions = {}) {
 
   /**
    * Verify a signed enforcement-partner push. In 'live' mode every camera push
-   * must carry `x-civicpass-partner`, `x-civicpass-timestamp` and
-   * `x-civicpass-signature` (hex HMAC-SHA256 over `"<timestamp>.<rawBody>"`
+   * must carry `x-polispass-partner`, `x-polispass-timestamp` and
+   * `x-polispass-signature` (hex HMAC-SHA256 over `"<timestamp>.<rawBody>"`
    * using that partner's shared secret), with the timestamp inside the replay
    * window. Returns the authenticated partner, or null in 'demo' mode (where the
    * coarse x-api-key alone gates the endpoint for dev/tests).
    */
   function requireCameraPartner(req: FastifyRequest): CameraPartner | null {
     if (config.camera.mode !== 'live') return null;
-    const partnerId = String(req.headers['x-civicpass-partner'] ?? '');
-    const timestamp = String(req.headers['x-civicpass-timestamp'] ?? '');
-    const signature = String(req.headers['x-civicpass-signature'] ?? '');
+    const partnerId = String(req.headers['x-polispass-partner'] ?? '');
+    const timestamp = String(req.headers['x-polispass-timestamp'] ?? '');
+    const signature = String(req.headers['x-polispass-signature'] ?? '');
     const partner = config.camera.partners.find((p) => p.id === partnerId);
     if (!partner) throw new HttpError(401, 'unauthenticated', 'Unknown or unauthorized partner');
 

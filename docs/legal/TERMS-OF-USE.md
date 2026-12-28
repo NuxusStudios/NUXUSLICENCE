@@ -1,4 +1,4 @@
-# CivicPass — Terms of Use (DRAFT)
+# Polis Pass — Terms of Use (DRAFT)
 
 > **Draft for legal review — not yet in force.** Placeholders in `[brackets]`.
 > This prototype uses demo data and is not a government service. Final terms must
@@ -8,8 +8,8 @@
 **Effective date:** `[date]`
 **Operator:** `[legal entity]` ("we", "us")
 
-## 1. What CivicPass is
-CivicPass is a digital wallet that lets a resident view their own `[jurisdiction]`
+## 1. What Polis Pass is
+Polis Pass is a digital wallet that lets a resident view their own `[jurisdiction]`
 government documents and complete related services on a mobile device. During the
 prototype phase the app displays **sample data** and does not represent valid
 government documents.
@@ -26,7 +26,7 @@ document or presentation; probe, scrape, or attack the service; or use it unlawf
 Presentations are for lawful verification of your own identity/entitlements.
 
 ## 4. The documents are not the source of record
-CivicPass mirrors records held by the issuing institutions. The authoritative
+Polis Pass mirrors records held by the issuing institutions. The authoritative
 record is theirs. A displayed status may lag the official record; where they
 differ, the official record governs.
 

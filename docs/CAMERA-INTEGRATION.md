@@ -3,22 +3,22 @@
 Red-light-camera (and, where lawful, speed-camera) tickets **just show up** on the
 registered owner's phone: the moment an enforcement authority issues a notice for
 one of the owner's plates, it lands in the app with a push notification and can be
-paid or disputed in a tap. This document is the integration spec — what CivicPass
+paid or disputed in a tap. This document is the integration spec — what Polis Pass
 accepts, how it is authenticated, and what a data-sharing agreement needs from both
 sides. **The pipeline is built and production-ready; going live only needs the
 agreement, then two config values.**
 
 ## The one principle: tickets, not scans
 
-CivicPass ingests **issued notices only** — a Penalty Order *after* a reviewing
+Polis Pass ingests **issued notices only** — a Penalty Order *after* a reviewing
 officer at the processing centre has adjudicated the images. It **never** receives
 the raw plate-scan stream (every car that passed a camera). That distinction is the
 whole privacy posture:
 
-- "a camera photographed your plate" = surveillance CivicPass has no business holding;
+- "a camera photographed your plate" = surveillance Polis Pass has no business holding;
 - "you were issued a ticket" = an obligation you are entitled to be notified of.
 
-Ingesting raw scans would make CivicPass a honeypot of "who drove past which camera
+Ingesting raw scans would make Polis Pass a honeypot of "who drove past which camera
 when" — the exact central-database risk that every real 2026 licence-data breach came
 from. The ingestion contract (notice number, reviewed-at, a set fine) encodes
 "this is a ticket" — consistent with the data-minimization and no-phone-home
@@ -42,18 +42,18 @@ principles in the security architecture.
 The cameras, their vendors, the centralized processing centre, and the
 **plate → registered-owner lookup (MTO vehicle-registration data)** are controlled by
 municipalities and MTO, and that owner data is personal information protected under
-provincial privacy law. CivicPass cannot query or scrape it.
+provincial privacy law. Polis Pass cannot query or scrape it.
 
 The legitimate design is an **authorized delivery channel**:
 
 ```
 camera → processing centre (human review, plate→owner via MTO)
        → issues Penalty Order
-       → PUSHES the issued notice to CivicPass, by plate, signed
-       → CivicPass matches it to the ENROLLED owner → push + in-app
+       → PUSHES the issued notice to Polis Pass, by plate, signed
+       → Polis Pass matches it to the ENROLLED owner → push + in-app
 ```
 
-CivicPass **never holds its own plate→owner database.** It only matches a pushed
+Polis Pass **never holds its own plate→owner database.** It only matches a pushed
 notice to a person who has already enrolled and proven they own that plate; everyone
 else continues to get the mailed notice (`deliveredVia: 'mail'`).
 
@@ -84,9 +84,9 @@ Returns `202` with a per-event `results` array. Idempotent on `eventId` (safe re
 ### Authentication — two layers
 1. **Coarse gate (always):** `x-api-key: <INTEGRATION_API_KEY>`, timing-safe compared.
 2. **Per-partner request signing (live mode):** every push must carry
-   - `x-civicpass-partner`: the partner id
-   - `x-civicpass-timestamp`: unix seconds (must be within the replay window, default ±300s)
-   - `x-civicpass-signature`: hex **HMAC-SHA256** over the string `"<timestamp>.<rawBody>"`
+   - `x-polispass-partner`: the partner id
+   - `x-polispass-timestamp`: unix seconds (must be within the replay window, default ±300s)
+   - `x-polispass-signature`: hex **HMAC-SHA256** over the string `"<timestamp>.<rawBody>"`
      using that partner's shared secret.
 
    The signature is verified against the **exact raw request bytes**, so any tampering
@@ -132,7 +132,7 @@ vault (never in the repo or an env dump).
 - Field mapping to the event shape above; evidence-image access method (signed URLs).
 - Confirmation that the mailed notice remains the legal service method.
 
-**From CivicPass:**
+**From Polis Pass:**
 - The signed-webhook spec above (this document).
 - Owner matching only for enrolled, plate-verified users; mail fallback otherwise.
 - No plate→owner database held; unmatched retention + purge; audit of its own actions.

@@ -2,7 +2,7 @@
 
 ```
 ┌──────────────────────────┐        HTTPS/JSON        ┌───────────────────────────────┐
-│  CivicPass mobile app    │ ───────────────────────▶ │  CivicPass API (apps/api)     │
+│  Polis Pass mobile app    │ ───────────────────────▶ │  Polis Pass API (apps/api)     │
 │  Expo / React Native     │ ◀─────────────────────── │  Fastify + TypeScript         │
 │  iOS · Android · (web)   │   push (APNs/FCM via     │                               │
 └──────────┬───────────────┘   Expo push service)     │  • accounts & sessions        │
@@ -35,7 +35,7 @@
 ### Showing your licence
 
 1. The holder picks what to disclose: full, licence status, 19+, 18+, or name + photo.
-2. `POST /v1/wallet/:id/presentations` returns an ES256-signed JWT (`typ: civicpass-vp+jwt`, 90s TTL) containing **only** the chosen claims.
+2. `POST /v1/wallet/:id/presentations` returns an ES256-signed JWT (`typ: polispass-vp+jwt`, 90s TTL) containing **only** the chosen claims.
 3. The app renders it as a QR and refreshes it every 60s.
 4. The verifier scans it. `POST /v1/verify` checks the signature, expiry, wallet revocation and **live** credential status (a suspended licence fails even if the QR was issued earlier), then writes to the holder's access log.
 5. Offline verifiers can check the signature against `/.well-known/jwks.json` but cannot see live status.

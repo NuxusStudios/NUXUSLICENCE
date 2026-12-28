@@ -1,6 +1,6 @@
 # Automatic driver's-licence status
 
-CivicPass keeps each user's driver's-licence status fresh on its own. The user
+Polis Pass keeps each user's driver's-licence status fresh on its own. The user
 proves the licence is theirs **once** at sign-up (document scan + liveness,
 matched to the registry); after that they never type their licence number
 again. Opening the app is enough to see **Valid / Not valid / Expired** with any

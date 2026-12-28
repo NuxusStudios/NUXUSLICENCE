@@ -1,4 +1,4 @@
-// End-to-end smoke test of the CivicPass web build. Drives the real app the way
+// End-to-end smoke test of the Polis Pass web build. Drives the real app the way
 // a user does and asserts each core surface renders. Exits non-zero on failure,
 // so it can gate CI. Run against the served demo:
 //   (serve dist-demo on :8082)  CHROMIUM_PATH=/opt/pw-browsers/chromium node e2e/smoke.mjs
@@ -35,10 +35,10 @@ for (const theme of ['dark', 'light']) {
   }, theme);
   await page.goto(APP);
 
-  await check('landing renders', () => page.getByText('CivicPass').first().waitFor({ timeout: 30000 }));
+  await check('landing renders', () => page.getByText('Polis Pass').first().waitFor({ timeout: 30000 }));
   await check('sign in', async () => {
     await page.getByRole('button', { name: 'Sign in' }).first().click();
-    await page.getByLabel('Email or licence number', { exact: true }).filter({ visible: true }).first().fill('demo@civicpass.example');
+    await page.getByLabel('Email or licence number', { exact: true }).filter({ visible: true }).first().fill('demo@polispass.com');
     await page.getByLabel('Password', { exact: true }).filter({ visible: true }).first().fill('Demo1234!');
     await page.getByRole('button', { name: 'Sign in' }).last().click();
     await page.getByText(/(Good (morning|afternoon|evening)), Alex/).waitFor({ timeout: 15000 });

@@ -6,7 +6,7 @@ import type { Store } from './store.js';
 import type { Account, Fine } from './types.js';
 
 // All people, numbers and plates below are fictional demo data.
-export const DEMO_EMAIL = 'demo@civicpass.example';
+export const DEMO_EMAIL = 'demo@polispass.com';
 export const DEMO_PASSWORD = 'Demo1234!';
 /** Digital ID PIN for the demo account. */
 export const DEMO_PIN = '2580';

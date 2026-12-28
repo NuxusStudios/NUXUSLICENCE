@@ -8,9 +8,9 @@ async function run(theme) {
   const page = await ctx.newPage();
   await page.addInitScript((t) => document.documentElement.setAttribute('data-theme', t), theme);
   await page.goto(APP);
-  await page.getByText('CivicPass').first().waitFor({ timeout: 30000 });
+  await page.getByText('Polis Pass').first().waitFor({ timeout: 30000 });
   await page.getByRole('button', { name: 'Sign in' }).first().click();
-  await page.getByLabel('Email or licence number', { exact: true }).filter({ visible: true }).first().fill('demo@civicpass.example');
+  await page.getByLabel('Email or licence number', { exact: true }).filter({ visible: true }).first().fill('demo@polispass.com');
   await page.getByLabel('Password', { exact: true }).filter({ visible: true }).first().fill('Demo1234!');
   await page.getByRole('button', { name: 'Sign in' }).last().click();
   await page.getByText(/(Good (morning|afternoon|evening)), Alex/).waitFor({ timeout: 15000 });

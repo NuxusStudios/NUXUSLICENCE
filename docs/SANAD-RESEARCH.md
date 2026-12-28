@@ -1,4 +1,4 @@
-# Sanad (Jordan): what it does and how CivicPass maps to it
+# Sanad (Jordan): what it does and how Polis Pass maps to it
 
 > **How this was gathered:** read directly from `sanad.gov.jo` in October 2026: the landing, About, FAQ, Services Directory (per-entity service lists), Stations, Contact and Privacy pages, plus the site's public English UI strings (`/i18n/en.json`, about 4,300 strings that describe every signed-in screen). Usage figures come from public reporting (sources at the bottom). Confirm figures against the live site before quoting them externally.
 
@@ -50,11 +50,11 @@ Sanad is Jordan's national digital-government app and portal, run by the Ministr
 | Stations | Sanad stations by governorate with "Near me" |
 | Guests | Non-activated users can use the app as guests with limited features |
 
-**Look and feel:** IBM Plex Sans Arabic; primary blue `#0A4FD8`; gold `#F5BD02` for highlights; very light grey ground `#F9FAFB`; white cards with `#E5E7EB` borders; Material components. CivicPass keeps its own palette (no Jordanian or Ontario branding) and borrows the structure: dashboard widgets, gold highlight for announcements and "needs attention", service cards and steppers.
+**Look and feel:** IBM Plex Sans Arabic; primary blue `#0A4FD8`; gold `#F5BD02` for highlights; very light grey ground `#F9FAFB`; white cards with `#E5E7EB` borders; Material components. Polis Pass keeps its own palette (no Jordanian or Ontario branding) and borrows the structure: dashboard widgets, gold highlight for announcements and "needs attention", service cards and steppers.
 
-## Sanad → CivicPass mapping (what this repo implements)
+## Sanad → Polis Pass mapping (what this repo implements)
 
-| Sanad | CivicPass equivalent | Where |
+| Sanad | Polis Pass equivalent | Where |
 |---|---|---|
 | Digital ID activation (in-app) | 3-step onboarding: registry match → document scan + liveness selfie → account | `apps/mobile/src/app/(auth)/register.tsx`, `POST /v1/auth/register` |
 | Wallet: driver's licence, vehicle registration | Driver's licence, health card, vehicle permits, with signed QR presentation and selective disclosure (e.g. "19+ only") | `apps/mobile/src/app/credential/[id].tsx`, `POST /v1/wallet/:id/presentations` |

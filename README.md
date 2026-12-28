@@ -1,4 +1,4 @@
-# CivicPass: a Sanad-style digital government wallet (Ontario prototype)
+# Polis Pass: a Sanad-style digital government wallet (Ontario prototype)
 
 A mobile app (iOS and Android) plus a backend API that puts your **driver's licence, vehicle permits and health card on your phone**, **links red-light and speed camera tickets to the vehicle owner's account automatically**, and lets people **pay, dispute, renew and sign** without visiting an office. It is modelled on Jordan's [Sanad](docs/SANAD-RESEARCH.md) platform.
 
@@ -50,7 +50,7 @@ Set `EXPO_PUBLIC_DEMO_MODE=true` and the app runs against a built-in, in-memory 
 ```bash
 cd apps/mobile
 EXPO_PUBLIC_DEMO_MODE=true npx expo start   # phone via Expo Go, no API needed
-npm run build:demo-page                     # one self-contained HTML file: dist-demo/civicpass-demo.html
+npm run build:demo-page                     # one self-contained HTML file: dist-demo/polis-pass-demo.html
 ```
 
 The single-file page works offline and can be hosted anywhere as a clickable demo.
@@ -73,7 +73,7 @@ EXPO_PUBLIC_API_URL=http://192.168.x.x:4000 npx expo start
 # press i (iOS simulator), a (Android emulator), w (web), or scan the QR with Expo Go
 ```
 
-**Demo login:** `demo@civicpass.example` / `Demo1234!`
+**Demo login:** `demo@polispass.com` / `Demo1234!`
 **Try registering:** licence `L4321-09876-50302`, DOB `1985-03-02` (any email and password).
 
 ### Simulate a red-light camera ticket

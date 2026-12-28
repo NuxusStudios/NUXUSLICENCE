@@ -1,4 +1,4 @@
-# Accessibility review — CivicPass
+# Accessibility review — Polis Pass
 
 Target: **WCAG 2.1 AA** and the platform guidelines (iOS/Android). A government
 app in Ontario should also meet **AODA** expectations.

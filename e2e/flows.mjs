@@ -36,7 +36,7 @@ const pin = async (digits = '2580') => {
 
 await step('welcome screen', async () => {
   await page.goto(APP);
-  await text('CivicPass').waitFor({ timeout: 20000 });
+  await text('Polis Pass').waitFor({ timeout: 20000 });
   await text('PROTOTYPE — not a valid government document').waitFor();
   await shot('01-welcome');
 });
@@ -370,7 +370,7 @@ await step('forgot password: phone, SMS code, new password', async () => {
   await page.getByRole('button', { name: 'Sign out' }).last().click();
   await btn('Sign in').click();
   await btn('Forgot password?').click();
-  await page.getByLabel('Email or licence number', { exact: true }).filter({ visible: true }).first().fill('demo@civicpass.example');
+  await page.getByLabel('Email or licence number', { exact: true }).filter({ visible: true }).first().fill('demo@polispass.com');
   await btn('Next').click();
   await page.getByLabel('Mobile number', { exact: true }).filter({ visible: true }).first().fill('416 555 0100');
   await btn('Send code').click();
@@ -382,7 +382,7 @@ await step('forgot password: phone, SMS code, new password', async () => {
   await btn('Change password').click();
   await text('Password changed').waitFor();
   await btn('Back to sign in').click();
-  await page.getByLabel('Email or licence number', { exact: true }).filter({ visible: true }).first().fill('demo@civicpass.example');
+  await page.getByLabel('Email or licence number', { exact: true }).filter({ visible: true }).first().fill('demo@polispass.com');
   await page.getByLabel('Password', { exact: true }).filter({ visible: true }).first().fill('Reset-Pass1');
   await page.getByRole('button', { name: 'Sign in' }).last().click();
   await text(GREETING('Alex')).waitFor({ timeout: 10000 });

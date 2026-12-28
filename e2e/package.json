@@ -1,5 +1,5 @@
 {
-  "name": "@civicpass/e2e",
+  "name": "@polispass/e2e",
   "private": true,
   "type": "module",
   "scripts": {
